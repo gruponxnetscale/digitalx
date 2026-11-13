@@ -2,6 +2,37 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <!-- Google tag (gtag.js) - Google Ads -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18457791714"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'AW-18457791714');
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      if (h.indexOf('wa.me') < 0 && h.indexOf('whatsapp.com') < 0) return;
+      gtag('event', 'conversion', {
+        'send_to': 'AW-18457791714/d_3nCMDptbcdEOKZruFE',
+        'value': 1.0,
+        'currency': 'BRL'
+      });
+    }, true);
+    function gtag_report_conversion(url) {
+      var callback = function () {
+        if (typeof(url) != 'undefined') { window.location = url; }
+      };
+      gtag('event', 'conversion', {
+        'send_to': 'AW-18457791714/d_3nCMDptbcdEOKZruFE',
+        'value': 1.0,
+        'currency': 'BRL',
+        'event_callback': callback
+      });
+      return false;
+    }
+  </script>
   <title>Cefalometria | Digital X Radiologia Odontológica em Tubarão</title>
   <meta name="description" content="Cefalometria em Tubarão - SC: traçado cefalométrico e radiografia para planejamento ortodôntico com precisão na Digital X. Agende seu exame.">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
