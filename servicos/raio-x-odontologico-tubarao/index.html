@@ -52,6 +52,67 @@
       This page requires JavaScript to display.
     </div>
   </noscript>
+  <!-- NX: o runtime do site limpa o <head> estatico (troca rel="icon" por um icone
+       padrao do construtor e remove o JSON-LD). Este bloco reafirma os dois depois
+       da hidratacao. Se o site for reexportado pelo construtor, reaplicar. -->
+  <script>
+  (function () {
+    var ICONS = [
+      ['/favicon.ico', 'image/x-icon', ''],
+      ['/favicon-96x96.png', 'image/png', '96x96'],
+      ['/favicon.png', 'image/png', '256x256']
+    ];
+    var LD_ID = 'nx-ld-clinica';
+    var LD = {"@context": "https://schema.org", "@type": "MedicalClinic", "@id": "https://clinicadigitalx.com.br/#clinica", "name": "Digital X Radiologia Odontológica", "alternateName": ["Digital X", "Clínica Digital X"], "description": "Clínica de radiologia odontológica em Tubarão/SC: raio X, radiografia panorâmica, periapical, tomografia computadorizada (Cone Beam), documentação ortodôntica e escaneamento intrabucal.", "url": "https://clinicadigitalx.com.br/", "telephone": "+554820270257", "image": "https://clinicadigitalx.com.br/favicon.png", "logo": "https://clinicadigitalx.com.br/favicon.png", "medicalSpecialty": "Radiology", "address": {"@type": "PostalAddress", "streetAddress": "Rua Tubalcain Faraco, 21", "addressLocality": "Tubarão", "addressRegion": "SC", "postalCode": "88701-150", "addressCountry": "BR"}, "areaServed": [{"@type": "City", "name": "Tubarão"}, {"@type": "City", "name": "Capivari de Baixo"}, {"@type": "City", "name": "Laguna"}, {"@type": "City", "name": "Braço do Norte"}, {"@type": "City", "name": "Jaguaruna"}, {"@type": "City", "name": "Gravatal"}, {"@type": "City", "name": "Treze de Maio"}, {"@type": "City", "name": "Morro da Fumaça"}, {"@type": "City", "name": "São Ludgero"}], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "12:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "13:30", "closes": "18:30"}], "sameAs": ["https://www.instagram.com/digitalxtubarao"]};
+    var changes = 0;
+
+    function fix() {
+      if (changes > 40) { return; }
+      var head = document.head;
+      if (!head) { return; }
+      var mudou = false;
+
+      var ruins = head.querySelectorAll(
+        'link[rel~="icon"][href^="data:"], link[rel~="icon"][href^="blob:"]');
+      for (var i = 0; i < ruins.length; i++) {
+        ruins[i].parentNode.removeChild(ruins[i]);
+        mudou = true;
+      }
+
+      for (var j = 0; j < ICONS.length; j++) {
+        if (head.querySelector('link[rel~="icon"][href="' + ICONS[j][0] + '"]')) { continue; }
+        var l = document.createElement('link');
+        l.setAttribute('rel', 'icon');
+        l.setAttribute('type', ICONS[j][1]);
+        l.setAttribute('href', ICONS[j][0]);
+        if (ICONS[j][2]) { l.setAttribute('sizes', ICONS[j][2]); }
+        head.appendChild(l);
+        mudou = true;
+      }
+
+      if (!document.getElementById(LD_ID)) {
+        var s = document.createElement('script');
+        s.type = 'application/ld+json';
+        s.id = LD_ID;
+        s.textContent = JSON.stringify(LD);
+        head.appendChild(s);
+        mudou = true;
+      }
+
+      if (mudou) { changes++; }
+    }
+
+    fix();
+    document.addEventListener('DOMContentLoaded', fix);
+    window.addEventListener('load', fix);
+    setTimeout(fix, 1500);
+    setTimeout(fix, 4000);
+    setTimeout(fix, 10000);
+    if (window.MutationObserver && document.head) {
+      new MutationObserver(fix).observe(document.head, { childList: true });
+    }
+  })();
+  </script>
 </head>
 <body>
   <div id="__bundler_thumbnail"></div>
