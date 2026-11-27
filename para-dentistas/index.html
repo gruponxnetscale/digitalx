@@ -26,7 +26,8 @@
   </noscript>
   <!-- NX: o runtime do site limpa o <head> estatico (troca rel="icon" por um icone
        padrao do construtor e remove o JSON-LD). Este bloco reafirma os dois depois
-       da hidratacao. Se o site for reexportado pelo construtor, reaplicar. -->
+       da hidratacao, e esconde a foto do hero no celular (ate 760px).
+       Se o site for reexportado pelo construtor, reaplicar. -->
   <script>
   (function () {
     var ICONS = [
@@ -35,6 +36,8 @@
       ['/favicon.png', 'image/png', '256x256']
     ];
     var LD_ID = 'nx-ld-clinica';
+    var CSS_ID = 'nx-css-clinica';
+    var CSS = '@media (max-width: 760px){ .dx-heroimg { display: none !important; } }';
     var LD = {"@context": "https://schema.org", "@type": "MedicalClinic", "@id": "https://clinicadigitalx.com.br/#clinica", "name": "Digital X Radiologia Odontológica", "alternateName": ["Digital X", "Clínica Digital X"], "description": "Clínica de radiologia odontológica em Tubarão/SC: raio X, radiografia panorâmica, periapical, tomografia computadorizada (Cone Beam), documentação ortodôntica e escaneamento intrabucal.", "url": "https://clinicadigitalx.com.br/", "telephone": "+554820270257", "image": "https://clinicadigitalx.com.br/favicon.png", "logo": "https://clinicadigitalx.com.br/favicon.png", "medicalSpecialty": "Radiology", "address": {"@type": "PostalAddress", "streetAddress": "Rua Tubalcain Faraco, 21", "addressLocality": "Tubarão", "addressRegion": "SC", "postalCode": "88701-150", "addressCountry": "BR"}, "areaServed": [{"@type": "City", "name": "Tubarão"}, {"@type": "City", "name": "Capivari de Baixo"}, {"@type": "City", "name": "Laguna"}, {"@type": "City", "name": "Braço do Norte"}, {"@type": "City", "name": "Jaguaruna"}, {"@type": "City", "name": "Gravatal"}, {"@type": "City", "name": "Treze de Maio"}, {"@type": "City", "name": "Morro da Fumaça"}, {"@type": "City", "name": "São Ludgero"}], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "12:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "13:30", "closes": "18:30"}], "sameAs": ["https://www.instagram.com/digitalxtubarao"]};
     var changes = 0;
 
@@ -68,6 +71,14 @@
         s.id = LD_ID;
         s.textContent = JSON.stringify(LD);
         head.appendChild(s);
+        mudou = true;
+      }
+
+      if (!document.getElementById(CSS_ID)) {
+        var st = document.createElement('style');
+        st.id = CSS_ID;
+        st.textContent = CSS;
+        head.appendChild(st);
         mudou = true;
       }
 
