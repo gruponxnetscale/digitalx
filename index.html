@@ -94,6 +94,20 @@
     if (window.MutationObserver && document.head) {
       new MutationObserver(fix).observe(document.head, { childList: true });
     }
+
+    // Conversao do Google Ads para clique no telefone do site (acao secundaria,
+    // fora das metas da conta). O listener do construtor so cobre WhatsApp.
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!a) { return; }
+      if ((a.getAttribute('href') || '').indexOf('tel:') !== 0) { return; }
+      if (typeof window.gtag !== 'function') { return; }
+      window.gtag('event', 'conversion', {
+        'send_to': 'AW-18457791714/42ygCLXF2MAdEOKZruFE',
+        'value': 1.0,
+        'currency': 'BRL'
+      });
+    }, true);
   })();
   </script>
 </head>
