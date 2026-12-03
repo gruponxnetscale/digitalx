@@ -15,10 +15,15 @@ export function iniciarGerador(){
   logo.src = './logo.png';
 
   let itens = [], atual = -1, fmt = 'story', visao = 'grade', pendencia = '';
-  // No celular existe o seletor nativo de compartilhamento, com Instagram e
-  // WhatsApp na lista. No computador nao existe, entao a arte vai pro WhatsApp Web.
+  // Celular tem seletor nativo com Instagram na lista. O Chrome no Windows TAMBEM
+  // aceita compartilhar arquivos, mas no seletor dele nao existe Instagram, entao
+  // perguntar so por canShare dava celular no PC. Vale o aparelho, nao a funcao.
   const noCelular = (() => {
     try{
+      const movel = navigator.userAgentData
+        ? navigator.userAgentData.mobile === true
+        : /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if(!movel) return false;
       return !!navigator.canShare &&
         navigator.canShare({ files:[ new File([new Uint8Array(1)], 'a.png', { type:'image/png' }) ] });
     }catch(e){ return false; }
