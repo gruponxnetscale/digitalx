@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Digital X — Sistema interno</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{ --azul:#1F3892; --ciano:#00DDE3; --tinta:#0E1733 }
+  *{ box-sizing:border-box }
+  [hidden]{ display:none !important }
+  body{ margin:0; font-family:Poppins,system-ui,sans-serif; background:#0B1026; color:#E8EEFB }
+  a{ color:var(--ciano) }
+
+  /* ---- porta de entrada ---- */
+  .portao{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px }
+  .cartaoLogin{ width:100%; max-width:390px; background:#121A38; border:1px solid rgba(232,238,251,.12); border-radius:18px; padding:30px }
+  .cartaoLogin img{ height:40px; width:auto; display:block; margin:0 auto 22px }
+  .cartaoLogin h1{ margin:0 0 6px; font-size:19px; font-weight:800; text-align:center }
+  .cartaoLogin p.sub{ margin:0 0 22px; font-size:13px; color:#93A6CE; text-align:center; line-height:1.5 }
+  .cartaoLogin label{ margin-top:14px }
+
+  label{ display:block; font-size:11.5px; font-weight:700; letter-spacing:1.4px; color:#93A6CE; margin-bottom:7px; text-transform:uppercase }
+  label em{ font-style:normal; font-weight:500; letter-spacing:0; text-transform:none; color:#6F84B4 }
+  input[type=text],input[type=email],input[type=password]{ width:100%; padding:11px 13px; border-radius:9px; border:1px solid rgba(232,238,251,.18); background:#0B1026; color:#E8EEFB; font:inherit; font-size:14px }
+  input:focus{ outline:2px solid var(--ciano); outline-offset:1px }
+  input[type=range]{ width:100%; accent-color:var(--ciano) }
+  .bt{ width:100%; padding:13px; border:0; border-radius:999px; background:var(--ciano); color:var(--tinta); font:inherit; font-size:15px; font-weight:800; cursor:pointer; margin-top:20px }
+  .bt.sec{ background:transparent; color:var(--ciano); border:2px solid var(--ciano); margin-top:9px }
+  .bt:disabled{ opacity:.38; cursor:not-allowed }
+  .msg{ margin-top:14px; font-size:13px; line-height:1.5; padding:10px 12px; border-radius:9px }
+  .msg.erro{ background:rgba(255,92,92,.12); border:1px solid rgba(255,92,92,.45); color:#FFB4B4 }
+  .msg.ok{ background:rgba(0,221,227,.1); border:1px solid rgba(0,221,227,.4); color:#9BEFF3 }
+
+  /* ---- barra de cima ---- */
+  .barra{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 30px; border-bottom:1px solid rgba(232,238,251,.12); flex-wrap:wrap }
+  .barra .marca{ display:flex; align-items:center; gap:14px }
+  .barra img{ height:26px; width:auto; display:block }
+  .barra .quem{ font-size:12.5px; color:#93A6CE }
+  .abas{ display:flex; gap:7px }
+
+  header.titulo{ padding:22px 30px 14px }
+  header.titulo h2{ margin:0; font-size:21px; font-weight:800; letter-spacing:-.4px }
+  header.titulo p{ margin:7px 0 0; font-size:13.5px; color:#93A6CE; max-width:760px; line-height:1.55 }
+
+  .wrap{ display:grid; grid-template-columns:minmax(290px,360px) 1fr; gap:24px; padding:20px 30px 60px; align-items:start }
+  @media (max-width:980px){ .wrap{ grid-template-columns:1fr } }
+  .painel{ background:#121A38; border:1px solid rgba(232,238,251,.12); border-radius:16px; padding:18px }
+  .campo{ margin-bottom:18px } .campo:last-child{ margin-bottom:0 }
+  .linha{ display:flex; gap:7px; flex-wrap:wrap }
+  .opt{ flex:1; min-width:88px; padding:9px 6px; border-radius:9px; border:1px solid rgba(232,238,251,.18); background:#0B1026; color:#E8EEFB; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer }
+  .opt[aria-pressed=true]{ background:var(--ciano); color:var(--tinta); border-color:var(--ciano) }
+  .solta{ border:2px dashed rgba(0,221,227,.55); border-radius:14px; padding:22px 14px; text-align:center; cursor:pointer; background:rgba(0,221,227,.05) }
+  .solta:hover,.solta.on{ background:rgba(0,221,227,.14); border-color:var(--ciano) }
+  .solta b{ display:block; font-size:15px; margin-bottom:4px }
+  .solta span{ font-size:12.5px; color:#93A6CE; line-height:1.5 }
+  .palco{ background:#121A38; border:1px solid rgba(232,238,251,.12); border-radius:16px; padding:18px }
+  .topo{ display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap }
+  .topo h3{ margin:0; font-size:14px; font-weight:700; letter-spacing:.3px }
+  .grade{ display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:12px }
+  .cartao{ background:#0B1026; border:2px solid rgba(232,238,251,.14); border-radius:12px; padding:8px; cursor:pointer; position:relative }
+  .cartao[aria-selected=true]{ border-color:var(--ciano) }
+  .cartao canvas{ width:100%; height:auto; border-radius:7px; display:block }
+  .cartao .nome{ font-size:10.5px; color:#93A6CE; margin-top:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .selo{ position:absolute; top:12px; left:12px; background:#FFC400; color:#2A1D00; font-size:9.5px; font-weight:800; letter-spacing:.6px; padding:3px 7px; border-radius:5px }
+  .tirar{ position:absolute; top:10px; right:10px; width:24px; height:24px; border-radius:50%; border:0; background:rgba(11,16,38,.85); color:#E8EEFB; font-size:15px; line-height:1; cursor:pointer }
+  .unica{ display:flex; flex-direction:column; align-items:center; gap:12px }
+  .unica canvas{ width:100%; max-width:360px; height:auto; border-radius:10px; display:block; box-shadow:0 18px 50px rgba(0,0,0,.5) }
+  .dica{ font-size:12.5px; color:#93A6CE; line-height:1.6 }
+  .alerta{ margin-top:10px; font-size:12.5px; line-height:1.55; padding:11px 13px; border-radius:9px; background:rgba(255,196,0,.12); border:1px solid rgba(255,196,0,.4); color:#FFD98A }
+  .vazio{ padding:50px 20px; text-align:center; color:#6F84B4; font-size:14px }
+
+  /* ---- acessos ---- */
+  .acessos{ padding:22px 30px 60px; max-width:760px }
+  table{ width:100%; border-collapse:collapse; margin-top:18px; font-size:14px }
+  th{ text-align:left; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#93A6CE; padding:9px 10px; border-bottom:1px solid rgba(232,238,251,.14) }
+  td{ padding:11px 10px; border-bottom:1px solid rgba(232,238,251,.08) }
+  .tag{ font-size:10.5px; font-weight:800; letter-spacing:.6px; padding:3px 8px; border-radius:5px; background:rgba(0,221,227,.16); color:var(--ciano) }
+  .remover{ border:1px solid rgba(255,92,92,.5); background:transparent; color:#FFB4B4; border-radius:8px; padding:6px 11px; font:inherit; font-size:12px; cursor:pointer }
+  .formAcesso{ display:flex; gap:9px; align-items:flex-end; flex-wrap:wrap; margin-top:4px }
+  .formAcesso > div{ flex:1; min-width:210px }
+  .formAcesso .bt{ width:auto; margin:0; padding:11px 22px; font-size:14px }
+  .caixa{ display:flex; align-items:center; gap:8px; font-size:13px; color:#93A6CE; margin-top:10px }
+  .caixa input{ width:17px; height:17px; accent-color:var(--ciano) }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTA DE ENTRADA ============ -->
+<div class="portao" id="portao">
+  <div class="cartaoLogin">
+    <img src="./logo.png" alt="Digital X Radiologia Odontológica">
+    <h1 id="loginTitulo">Sistema interno</h1>
+    <p class="sub" id="loginSub">Acesso restrito à equipe.</p>
+
+    <form id="formLogin" autocomplete="on">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" required autocomplete="username" placeholder="voce@clinicadigitalx.com.br">
+      <label for="senha">Senha</label>
+      <input type="password" id="senha" required autocomplete="current-password" minlength="8">
+      <button class="bt" type="submit" id="btEntrar">Entrar</button>
+      <button class="bt sec" type="button" id="btModo">Primeiro acesso</button>
+    </form>
+    <div class="msg" id="loginMsg" hidden></div>
+  </div>
+</div>
+
+<!-- ============ SISTEMA ============ -->
+<div id="app" hidden>
+  <div class="barra">
+    <div class="marca">
+      <img src="./logo.png" alt="Digital X">
+      <span class="quem" id="quem"></span>
+    </div>
+    <div class="abas">
+      <button class="opt" data-aba="gerador" aria-pressed="true" style="min-width:96px">Gerador</button>
+      <button class="opt" data-aba="acessos" aria-pressed="false" style="min-width:96px" id="abaAcessos" hidden>Acessos</button>
+      <button class="opt" id="btSair" style="min-width:72px">Sair</button>
+    </div>
+  </div>
+
+  <!-- ---- gerador ---- -->
+  <div id="telaGerador">
+    <header class="titulo">
+      <h2>Gerador de arte de exame</h2>
+      <p>Solte as radiografias, cole com Ctrl+V ou escolha os arquivos — pode jogar o lote inteiro de uma vez. Cada uma já entra com o corte do cabeçalho sugerido e o fundo alternando. Confira na grade, ajuste o que precisar e baixe tudo num zip. Nada sobe para servidor: a imagem fica só no seu navegador.</p>
+    </header>
+
+    <div class="wrap">
+      <div class="painel">
+        <div class="campo">
+          <div class="solta" id="solta" tabindex="0" role="button" aria-label="Escolher radiografias">
+            <b>Solte as radiografias aqui</b>
+            <span>ou clique para escolher &middot; Ctrl+V pra colar<br>pode soltar várias de uma vez</span>
+          </div>
+          <input type="file" id="arquivo" accept="image/*" multiple hidden>
+        </div>
+        <div class="campo">
+          <label for="corteTopo">Cortar do topo — <span id="corteTopoVal">0%</span></label>
+          <input type="range" id="corteTopo" min="0" max="45" step="0.5" value="0">
+          <div class="dica">É aqui que some o nome, a data de nascimento e o nome do dentista.</div>
+        </div>
+        <div class="campo">
+          <label for="corteBase">Cortar da base — <span id="corteBaseVal">0%</span></label>
+          <input type="range" id="corteBase" min="0" max="30" step="0.5" value="0">
+        </div>
+        <div class="campo">
+          <label>Fundo <em>&middot; alterna sozinho a cada exame</em></label>
+          <div class="linha">
+            <button class="opt" data-fundo="claro" aria-pressed="true">Turquesa</button>
+            <button class="opt" data-fundo="azul" aria-pressed="false">Azul</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="legenda">Legenda de baixo</label>
+          <input type="text" id="legenda" value="DIAGNÓSTICO COM PRECISÃO" maxlength="42">
+          <div class="linha" style="margin-top:8px">
+            <button class="opt" data-leg="DIAGNÓSTICO COM PRECISÃO">Diagnóstico</button>
+            <button class="opt" data-leg="TOMOGRAFIA CONE BEAM">Cone Beam</button>
+            <button class="opt" data-leg="RADIOGRAFIA PANORÂMICA">Panorâmica</button>
+            <button class="opt" id="legOutro">Outro</button>
+          </div>
+          <div class="dica" style="margin-top:7px">Em <b>Outro</b> você escreve o que quiser no campo acima.</div>
+        </div>
+        <div class="campo">
+          <label>Formato <em>&middot; vale para todas</em></label>
+          <div class="linha">
+            <button class="opt" data-fmt="story" aria-pressed="true">Story 1080×1920</button>
+            <button class="opt" data-fmt="feed" aria-pressed="false">Feed 1080×1350</button>
+          </div>
+        </div>
+        <div class="campo">
+          <button class="bt" id="baixarUma" disabled>Baixar esta</button>
+          <button class="bt sec" id="baixarTodas" disabled>Baixar todas num zip</button>
+          <div class="dica" id="status" style="margin-top:9px">Nenhuma imagem carregada.</div>
+          <div class="alerta">Confira na prévia se sobrou algum dado do paciente antes de postar. Se o nome estiver no meio da imagem, e não no cabeçalho, o corte não resolve — nesse caso não use essa radiografia.</div>
+        </div>
+      </div>
+
+      <div class="palco">
+        <div class="topo">
+          <h3 id="titulo">Nenhuma imagem</h3>
+          <div class="linha" style="flex:0">
+            <button class="opt" data-visao="grade" aria-pressed="true" style="min-width:74px">Grade</button>
+            <button class="opt" data-visao="unica" aria-pressed="false" style="min-width:74px">Uma só</button>
+          </div>
+        </div>
+        <div id="grade" class="grade"></div>
+        <div id="unica" class="unica" hidden><canvas id="tela" width="1080" height="1920"></canvas></div>
+        <div id="vazio" class="vazio">Solte as radiografias no painel ao lado para começar.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- acessos ---- -->
+  <div id="telaAcessos" class="acessos" hidden>
+    <header class="titulo" style="padding:0 0 14px">
+      <h2>Acessos</h2>
+      <p>Quem está nesta lista pode criar a senha e entrar no sistema. Quem não está não consegue nem criar conta.</p>
+    </header>
+
+    <form class="formAcesso" id="formAcesso">
+      <div>
+        <label for="novoEmail">Liberar e-mail</label>
+        <input type="email" id="novoEmail" required placeholder="pessoa@exemplo.com">
+      </div>
+      <button class="bt" type="submit" id="btLiberar">Liberar</button>
+    </form>
+    <div class="caixa"><input type="checkbox" id="novoAdmin"><label for="novoAdmin" style="margin:0; text-transform:none; letter-spacing:0; font-size:13px; font-weight:500; color:#93A6CE">Também pode gerenciar acessos (admin)</label></div>
+    <div class="msg" id="acessoMsg" hidden></div>
+
+    <table>
+      <thead><tr><th>E-mail</th><th style="width:110px">Papel</th><th style="width:120px">Liberado em</th><th style="width:90px"></th></tr></thead>
+      <tbody id="listaAcessos"><tr><td colspan="4" style="color:#6F84B4">Carregando…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+import { SUPABASE_URL, SUPABASE_ANON } from './config.js';
+import { iniciarGerador } from './gerador.js';
+
+const el = id => document.getElementById(id);
+const aviso = (alvo, texto, tipo='erro') => {
+  const d = el(alvo); d.textContent = texto; d.className = 'msg '+tipo; d.hidden = !texto;
+};
+
+const parado = (titulo, texto) => {
+  el('loginTitulo').textContent = titulo;
+  el('loginSub').textContent = texto;
+  el('formLogin').hidden = true;
+};
+
+if(!SUPABASE_URL || SUPABASE_URL.startsWith('COLE_AQUI')){
+  parado('Falta configurar',
+    'O arquivo app/config.js ainda está com os valores de exemplo. Coloque a Project URL e a anon key do Supabase.');
+} else {
+  // a biblioteca vem de CDN: se cair, a pagina precisa avisar em vez de morrer calada
+  let createClient = null;
+  for(const fonte of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+                      'https://esm.sh/@supabase/supabase-js@2']){
+    try { ({ createClient } = await import(fonte)); if(createClient) break; } catch(e){}
+  }
+  if(!createClient){
+    parado('Sem conexão',
+      'Não consegui carregar a biblioteca de login. Verifique a internet e recarregue a página.');
+  } else {
+    arrancar(createClient);
+  }
+}
+
+function arrancar(createClient){
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+  let modo = 'entrar', geradorPronto = false, eu = null;
+
+  el('btModo').addEventListener('click', () => {
+    modo = modo === 'entrar' ? 'criar' : 'entrar';
+    const criar = modo === 'criar';
+    el('loginTitulo').textContent = criar ? 'Primeiro acesso' : 'Sistema interno';
+    el('loginSub').textContent = criar
+      ? 'Use o e-mail que foi liberado para você e escolha uma senha de pelo menos 8 caracteres.'
+      : 'Acesso restrito à equipe.';
+    el('btEntrar').textContent = criar ? 'Criar senha' : 'Entrar';
+    el('btModo').textContent = criar ? 'Já tenho senha' : 'Primeiro acesso';
+    el('senha').autocomplete = criar ? 'new-password' : 'current-password';
+    aviso('loginMsg','');
+  });
+
+  el('formLogin').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = el('email').value.trim().toLowerCase(), senha = el('senha').value;
+    el('btEntrar').disabled = true; aviso('loginMsg','');
+    try{
+      if(modo === 'criar'){
+        const { error } = await sb.auth.signUp({ email, password: senha });
+        if(error) throw error;
+        const { data } = await sb.auth.getSession();
+        if(!data.session){
+          aviso('loginMsg','Conta criada. Confirme pelo link que chegou no e-mail e depois entre com a senha.','ok');
+          modo='entrar'; el('btModo').click(); el('btModo').click();
+        }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+        if(error) throw error;
+      }
+    }catch(err){
+      const m = (err && err.message || '').toLowerCase();
+      aviso('loginMsg',
+        m.includes('autorizacao') || m.includes('autorização') || m.includes('database error')
+          ? 'Esse e-mail não está liberado. Peça para alguém da equipe liberar em Acessos.'
+        : m.includes('invalid login') ? 'E-mail ou senha incorretos.'
+        : m.includes('already registered') ? 'Esse e-mail já tem senha. Use "Já tenho senha".'
+        : (err.message || 'Não consegui entrar.'));
+    }
+    el('btEntrar').disabled = false;
+  });
+
+  el('btSair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+
+  document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-aba]').forEach(o => o.setAttribute('aria-pressed', String(o===b)));
+    el('telaGerador').hidden = b.dataset.aba !== 'gerador';
+    el('telaAcessos').hidden = b.dataset.aba !== 'acessos';
+    if(b.dataset.aba === 'acessos') listar();
+  });
+
+  async function listar(){
+    const corpo = el('listaAcessos');
+    const { data, error } = await sb.from('acessos').select('*').order('criado_em');
+    if(error){ corpo.innerHTML = '<tr><td colspan="4" style="color:#FFB4B4">Não consegui ler a lista: '+error.message+'</td></tr>'; return; }
+    corpo.innerHTML = '';
+    (data||[]).forEach(r => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'); td1.textContent = r.email;
+      const td2 = document.createElement('td');
+      if(r.admin){ const s=document.createElement('span'); s.className='tag'; s.textContent='ADMIN'; td2.appendChild(s); }
+      else td2.textContent = 'equipe';
+      const td3 = document.createElement('td');
+      td3.style.color = '#93A6CE'; td3.style.fontSize = '12.5px';
+      td3.textContent = r.criado_em ? new Date(r.criado_em).toLocaleDateString('pt-BR') : '';
+      const td4 = document.createElement('td');
+      if(r.email !== eu){
+        const b = document.createElement('button'); b.className='remover'; b.textContent='Remover';
+        b.onclick = async () => {
+          if(!confirm('Tirar o acesso de '+r.email+'?')) return;
+          const { error } = await sb.from('acessos').delete().eq('email', r.email);
+          aviso('acessoMsg', error ? 'Não consegui remover: '+error.message : r.email+' removido da lista.', error?'erro':'ok');
+          listar();
+        };
+        td4.appendChild(b);
+      }
+      tr.append(td1, td2, td3, td4); corpo.appendChild(tr);
+    });
+    if(!corpo.children.length) corpo.innerHTML = '<tr><td colspan="4" style="color:#6F84B4">Ninguém liberado ainda.</td></tr>';
+  }
+
+  el('formAcesso').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = el('novoEmail').value.trim().toLowerCase();
+    el('btLiberar').disabled = true; aviso('acessoMsg','');
+    const { error } = await sb.from('acessos').insert({ email, admin: el('novoAdmin').checked, criado_por: eu });
+    if(error) aviso('acessoMsg', error.message.includes('duplicate') ? 'Esse e-mail já está liberado.' : 'Não consegui liberar: '+error.message);
+    else { aviso('acessoMsg', email+' liberado. Agora ele entra em "Primeiro acesso" e escolhe a senha.','ok');
+           el('novoEmail').value=''; el('novoAdmin').checked=false; listar(); }
+    el('btLiberar').disabled = false;
+  });
+
+  async function entrou(sessao){
+    eu = sessao.user.email.toLowerCase();
+    el('quem').textContent = eu;
+    el('portao').hidden = true; el('app').hidden = false;
+    const { data } = await sb.from('acessos').select('admin').eq('email', eu).maybeSingle();
+    el('abaAcessos').hidden = !(data && data.admin);
+    if(!geradorPronto){ iniciarGerador(); geradorPronto = true; }
+  }
+
+  sb.auth.onAuthStateChange((_ev, sessao) => {
+    if(sessao) entrou(sessao);
+    else { el('app').hidden = true; el('portao').hidden = false; }
+  });
+  sb.auth.getSession().then(({data}) => { if(data.session) entrou(data.session); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+/* Gerador de arte de exame — Digital X
+   Tudo acontece no navegador: a radiografia nao sobe pra servidor nenhum. */
+const AZUL='#1F3892', CIANO='#00DDE3', PRETO='#000000';
+const el = id => document.getElementById(id);
+
+const MEDIDAS = {
+  story:{ w:1080,h:1920, mx:91,my:281, mw:898,mh:1240, logoY:344,logoH:58, areaY:430,areaH:1080, legY:1562, pontosY:1626, legFs:37 },
+  feed:{  w:1080,h:1350, mx:91,my:150, mw:898,mh:890,  logoY:206,logoH:52, areaY:286,areaH:740,  legY:1106, pontosY:1166, legFs:34 }
+};
+
+export function iniciarGerador(){
+  const tela = el('tela'), ctx = tela.getContext('2d');
+  const logo = new Image(); let logoOk = false;
+  logo.onload = () => { logoOk = true; tudo(); };
+  logo.src = './logo.png';
+
+  let itens = [], atual = -1, fmt = 'story', visao = 'grade';
+
+  /* ---------- palpite de onde cortar o cabecalho ---------- */
+  function palpiteCorte(im){
+    const n = document.createElement('canvas'), k = Math.min(1, 420/im.naturalWidth);
+    n.width = Math.max(1, Math.round(im.naturalWidth*k));
+    n.height = Math.max(1, Math.round(im.naturalHeight*k));
+    const c = n.getContext('2d', {willReadFrequently:true});
+    c.drawImage(im, 0, 0, n.width, n.height);
+    let d; try { d = c.getImageData(0,0,n.width,n.height).data; } catch(e){ return {pct:0, certo:false}; }
+    const claro = [];
+    for(let y=0; y<n.height; y++){
+      let q=0;
+      for(let x=0; x<n.width; x++){ const i=(y*n.width+x)*4; if(.299*d[i]+.587*d[i+1]+.114*d[i+2] >= 90) q++; }
+      claro.push(q/n.width);
+    }
+    const limite = Math.floor(n.height*.45), bloco = Math.max(8, Math.round(n.height*.02));
+    for(let y=Math.round(n.height*.01); y<limite; y++){
+      if(claro[y] < .55) continue;
+      let ok = true;
+      for(let j=y; j<Math.min(y+bloco, n.height); j++) if(claro[j] < .45){ ok = false; break; }
+      if(ok) return { pct: Math.max(0, Math.min(45, (y/n.height)*100 - .6)), certo: true };
+    }
+    return { pct:0, certo:false };
+  }
+
+  /* ---------- fundo ---------- */
+  function formaOrganica(c, m, miolo){
+    const g = c.createLinearGradient(0,0,m.w,m.h);
+    g.addColorStop(0,'#00DDE3'); g.addColorStop(.46,'#12BDCB'); g.addColorStop(1,'#1AA6BC');
+    c.fillStyle = g; c.fillRect(0,0,m.w,m.h);
+    const t = m.h/1920;
+    c.fillStyle = miolo; c.beginPath();
+    c.moveTo(-60, 168*t);
+    c.bezierCurveTo(220, 66*t, 560, 126*t, 836, 74*t);
+    c.bezierCurveTo(962, 50*t, 1052, 104*t, 1058, 206*t);
+    c.lineTo(1058, m.h - 332*t);
+    c.bezierCurveTo(1052, m.h-208*t, 904, m.h-128*t, 662, m.h-90*t);
+    c.bezierCurveTo(388, m.h-48*t, 118, m.h-98*t, -60, m.h-176*t);
+    c.closePath(); c.fill();
+  }
+
+  /* ---------- pinta uma arte ---------- */
+  function pintar(c, it, m){
+    c.clearRect(0,0,m.w,m.h);
+    formaOrganica(c, m, it.fundo==='azul' ? AZUL : '#FFFFFF');
+    const bw = it.fundo==='azul' ? 16 : 11;
+    c.fillStyle = CIANO; c.fillRect(m.mx, m.my, m.mw, m.mh);
+    c.fillStyle = PRETO; c.fillRect(m.mx+bw, m.my+bw, m.mw-bw*2, m.mh-bw*2);
+
+    const im = it.img, ct = it.corte/100, cb = it.corteBase/100;
+    const sy = Math.round(im.naturalHeight*ct);
+    const sh = Math.max(1, Math.round(im.naturalHeight*(1-ct-cb)));
+    const ax = m.mx+bw+12, aw = m.mw-bw*2-24, ay = m.areaY, ah = m.areaH;
+    const e = Math.min(aw/im.naturalWidth, ah/sh);
+    const dw = Math.round(im.naturalWidth*e), dh = Math.round(sh*e);
+    c.drawImage(im, 0, sy, im.naturalWidth, sh,
+      Math.round(ax+(aw-dw)/2), Math.round(ay+(ah-dh)/2), dw, dh);
+
+    if(logoOk){
+      const lw = Math.round(logo.naturalWidth*(m.logoH/logo.naturalHeight));
+      c.drawImage(logo, Math.round((m.w-lw)/2), m.logoY, lw, m.logoH);
+    }
+    c.fillStyle = CIANO; c.textAlign='center'; c.textBaseline='alphabetic';
+    c.font = '700 '+m.legFs+'px Poppins, sans-serif';
+    c.letterSpacing = '2.6px';
+    c.fillText((it.legenda||'').toUpperCase(), m.w/2, m.legY+m.legFs);
+    c.letterSpacing = '0px';
+    for(let i=0;i<3;i++){ c.beginPath(); c.arc(m.w/2+(i-1)*31, m.pontosY+8, 7.5, 0, Math.PI*2); c.fill(); }
+  }
+  function renderizar(it){
+    const m = MEDIDAS[fmt];
+    const off = document.createElement('canvas'); off.width = m.w; off.height = m.h;
+    pintar(off.getContext('2d'), it, m);
+    return off;
+  }
+
+  /* ---------- telas ---------- */
+  function tudo(){ montarGrade(); montarUnica(); sincroniza(); }
+  function montarUnica(){
+    const it = itens[atual], m = MEDIDAS[fmt];
+    tela.width = m.w; tela.height = m.h;
+    if(it) pintar(ctx, it, m);
+  }
+  function montarGrade(){
+    const g = el('grade'); g.innerHTML = '';
+    itens.forEach((it,i) => {
+      const d = document.createElement('div');
+      d.className = 'cartao'; d.setAttribute('aria-selected', String(i===atual));
+      const off = renderizar(it);
+      const mini = document.createElement('canvas');
+      mini.width = 180; mini.height = Math.round(180*off.height/off.width);
+      mini.getContext('2d').drawImage(off, 0, 0, mini.width, mini.height);
+      d.appendChild(mini);
+      if(!it.certo){ const s=document.createElement('div'); s.className='selo'; s.textContent='CONFERIR'; d.appendChild(s); }
+      const n = document.createElement('div'); n.className='nome'; n.textContent=(i+1)+'. '+it.nome; d.appendChild(n);
+      const x = document.createElement('button');
+      x.className='tirar'; x.type='button'; x.textContent='×'; x.title='Tirar da lista';
+      x.onclick = ev => { ev.stopPropagation(); itens.splice(i,1); if(atual>=itens.length) atual=itens.length-1; aplicarAtual(); tudo(); };
+      d.appendChild(x);
+      d.onclick = () => { atual = i; aplicarAtual(); tudo(); };
+      g.appendChild(d);
+    });
+    el('vazio').hidden = itens.length > 0;
+    el('grade').hidden = visao!=='grade' || !itens.length;
+    el('unica').hidden = visao!=='unica' || !itens.length;
+    const faltam = itens.filter(x => !x.certo).length;
+    el('titulo').textContent = itens.length
+      ? itens.length+' exame'+(itens.length>1?'s':'')+(faltam? ' — '+faltam+' pra conferir' : ' — tudo conferido')
+      : 'Nenhuma imagem';
+  }
+
+  /* ---------- entrada ---------- */
+  function carregar(files){
+    const lista = [...files].filter(f => f && f.type && f.type.startsWith('image/'));
+    if(!lista.length) return;
+    let faltam = lista.length;
+    lista.forEach(f => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const p = palpiteCorte(im);
+          itens.push({ img:im, nome:f.name||'exame', corte:+p.pct.toFixed(1), corteBase:0,
+                       certo:p.certo, fundo:(itens.length%2===0)?'claro':'azul', legenda:el('legenda').value });
+          if(atual < 0){ atual = 0; aplicarAtual(); }
+          if(--faltam === 0) tudo();
+        };
+        im.onerror = () => { if(--faltam === 0) tudo(); };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    });
+  }
+  function aplicarAtual(){
+    const it = itens[atual]; if(!it) return;
+    el('corteTopo').value = it.corte; el('corteBase').value = it.corteBase;
+    el('legenda').value = it.legenda;
+    document.querySelectorAll('[data-fundo]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.fundo===it.fundo)));
+  }
+  function sincroniza(){
+    el('corteTopoVal').textContent = (+el('corteTopo').value).toFixed(1)+'%';
+    el('corteBaseVal').textContent = (+el('corteBase').value).toFixed(1)+'%';
+    const it = itens[atual];
+    el('status').textContent = it ? (it.nome+' — '+it.img.naturalWidth+'×'+it.img.naturalHeight+' px') : 'Nenhuma imagem carregada.';
+    el('baixarUma').disabled = !it; el('baixarTodas').disabled = !itens.length;
+  }
+  function recado(t){ el('status').textContent = t; setTimeout(sincroniza, 4000); }
+
+  el('arquivo').addEventListener('change', e => { carregar(e.target.files); e.target.value=''; });
+  el('solta').addEventListener('click', () => el('arquivo').click());
+  el('solta').addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el('arquivo').click(); } });
+  ['dragenter','dragover'].forEach(t => el('solta').addEventListener(t, e => { e.preventDefault(); el('solta').classList.add('on'); }));
+  ['dragleave','drop'].forEach(t => el('solta').addEventListener(t, e => { e.preventDefault(); el('solta').classList.remove('on'); }));
+  el('solta').addEventListener('drop', e => carregar(e.dataTransfer.files));
+  document.addEventListener('paste', e => { if(e.clipboardData && e.clipboardData.files && e.clipboardData.files.length) carregar(e.clipboardData.files); });
+
+  el('corteTopo').addEventListener('input', () => { const it=itens[atual]; if(it){ it.corte=+el('corteTopo').value; it.certo=true; } tudo(); });
+  el('corteBase').addEventListener('input', () => { const it=itens[atual]; if(it) it.corteBase=+el('corteBase').value; tudo(); });
+  el('legenda').addEventListener('input', () => { const it=itens[atual]; if(it) it.legenda=el('legenda').value; tudo(); });
+  el('legOutro').addEventListener('click', () => { el('legenda').focus(); el('legenda').select(); });
+  document.querySelectorAll('[data-leg]').forEach(b => b.onclick = () => {
+    el('legenda').value = b.dataset.leg;
+    const it = itens[atual]; if(it) it.legenda = b.dataset.leg;
+    tudo();
+  });
+  document.querySelectorAll('[data-fundo]').forEach(b => b.onclick = () => {
+    const it = itens[atual]; if(it) it.fundo = b.dataset.fundo;
+    document.querySelectorAll('[data-fundo]').forEach(o => o.setAttribute('aria-pressed', String(o===b)));
+    tudo();
+  });
+  document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => {
+    fmt = b.dataset.fmt;
+    document.querySelectorAll('[data-fmt]').forEach(o => o.setAttribute('aria-pressed', String(o===b)));
+    tudo();
+  });
+  document.querySelectorAll('[data-visao]').forEach(b => b.onclick = () => {
+    visao = b.dataset.visao;
+    document.querySelectorAll('[data-visao]').forEach(o => o.setAttribute('aria-pressed', String(o===b)));
+    tudo();
+  });
+
+  /* ---------- salvar ---------- */
+  const limpo = s => (s||'exame').replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'-').slice(0,28) || 'exame';
+  function entregar(nome, blob){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  el('baixarUma').addEventListener('click', () => {
+    const it = itens[atual]; if(!it) return;
+    renderizar(it).toBlob(b => {
+      if(!b){ recado('Não consegui gerar o PNG.'); return; }
+      entregar('digitalx-'+fmt+'-'+limpo(it.nome)+'.png', b);
+      recado('Baixado.');
+    }, 'image/png');
+  });
+
+  /* zip sem compressao, pra sair tudo num arquivo so */
+  const TABELA = (() => { const t = new Uint32Array(256);
+    for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; }
+    return t; })();
+  const crc32 = u8 => { let c = 0xFFFFFFFF; for(let i=0;i<u8.length;i++) c = TABELA[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  function zip(arquivos){
+    const cod = new TextEncoder(), partes = [], central = []; let desl = 0;
+    arquivos.forEach(f => {
+      const nome = cod.encode(f.nome), dados = f.dados, c = crc32(dados);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true);
+      lh.setUint32(14,c,true); lh.setUint32(18,dados.length,true); lh.setUint32(22,dados.length,true);
+      lh.setUint16(26,nome.length,true);
+      partes.push(new Uint8Array(lh.buffer), nome, dados);
+      const cd = new DataView(new ArrayBuffer(46));
+      cd.setUint32(0,0x02014b50,true); cd.setUint16(4,20,true); cd.setUint16(6,20,true);
+      cd.setUint32(16,c,true); cd.setUint32(20,dados.length,true); cd.setUint32(24,dados.length,true);
+      cd.setUint16(28,nome.length,true); cd.setUint32(42,desl,true);
+      central.push(new Uint8Array(cd.buffer), nome);
+      desl += 30 + nome.length + dados.length;
+    });
+    const tamCentral = central.reduce((s,p) => s+p.length, 0);
+    const fim = new DataView(new ArrayBuffer(22));
+    fim.setUint32(0,0x06054b50,true); fim.setUint16(8,arquivos.length,true); fim.setUint16(10,arquivos.length,true);
+    fim.setUint32(12,tamCentral,true); fim.setUint32(16,desl,true);
+    return new Blob([...partes, ...central, new Uint8Array(fim.buffer)], {type:'application/zip'});
+  }
+  el('baixarTodas').addEventListener('click', async () => {
+    if(!itens.length) return;
+    el('baixarTodas').disabled = true;
+    const arquivos = [];
+    for(let i=0;i<itens.length;i++){
+      el('status').textContent = 'Gerando '+(i+1)+' de '+itens.length+'…';
+      const off = renderizar(itens[i]);
+      const b = await new Promise(r => off.toBlob(r, 'image/png'));
+      if(b) arquivos.push({ nome: String(i+1).padStart(2,'0')+'-'+limpo(itens[i].nome)+'.png',
+                            dados: new Uint8Array(await b.arrayBuffer()) });
+    }
+    entregar('digitalx-'+fmt+'-'+arquivos.length+'-artes.zip', zip(arquivos));
+    recado(arquivos.length+' artes num zip.');
+    el('baixarTodas').disabled = false;
+  });
+
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(tudo);
+  tudo();
+}
