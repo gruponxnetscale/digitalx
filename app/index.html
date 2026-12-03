@@ -10,7 +10,7 @@
 <style>
   :root{
     --azul:#1F3892; --ciano:#00DDE3; --tinta:#10205C;
-    --fraco:#5A74B8; --borda:#D3DEF2; --painel:#FFFFFF; --fundo:#E9F0FB;
+    --fraco:#5A74B8; --borda:#C2D3EF; --painel:#FFFFFF; --fundo:#CFDEF6;
   }
   *{ box-sizing:border-box }
   [hidden]{ display:none !important }
@@ -178,7 +178,7 @@
         <button class="bt sec" id="baixarZip" disabled>Baixar num zip</button>
         <div class="dica" id="status" style="margin-top:9px">Nenhuma imagem carregada.</div>
         <div class="dica" style="margin-top:4px">Baixando várias em PNG, o navegador pode pedir permissão uma vez.</div>
-        <div class="dica" id="comoPostar" hidden style="margin-top:4px">No computador, postar baixa o PNG e abre o Instagram numa aba — é só arrastar o arquivo. No celular, abre direto o compartilhamento do telefone.</div>
+        <div class="dica" id="comoPostar" hidden style="margin-top:4px">No computador, postar baixa o PNG e abre a aba certa — é só arrastar o arquivo pra lá. Feed vai pro Instagram; story vai pro Meta Business Suite, porque o Instagram no PC não publica story.</div>
         <div class="alerta">Confira na prévia se sobrou algum dado do paciente antes de postar. Se o nome estiver no meio da imagem, e não no cabeçalho, o corte não resolve — nesse caso não use essa radiografia.</div>
       </div>
     </div>
@@ -210,8 +210,8 @@
 </div>
 
 <script type="module">
-import { SENHA, DIAS_LEMBRAR } from './config.js?v=7';
-import { iniciarGerador } from './gerador.js?v=7';
+import { SENHA, DIAS_LEMBRAR } from './config.js?v=9';
+import { iniciarGerador } from './gerador.js?v=9';
 
 const el = id => document.getElementById(id);
 const CHAVE = 'dx_app_entrou';

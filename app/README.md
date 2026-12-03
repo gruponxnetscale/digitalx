@@ -108,3 +108,18 @@ descartado de proposito.
 
 No computador o botao fica escondido, porque nao existe seletor nativo para
 entregar o arquivo.
+
+### Para onde o botao abre, no computador
+
+Conferido em 03/12/2026, logado numa conta real:
+
+- O menu **Criar** do Instagram na web tem Postar, Video ao vivo e Anuncio.
+  Nao tem story. Entao feed pelo PC e nativo, story nao e.
+- Story pelo PC sai pelo **Meta Business Suite**, em
+  `business.facebook.com/latest/story_composer/`, que tem a aba "Story do
+  Instagram", area de arrastar a midia e os botoes de compartilhar agora ou
+  programar.
+
+Por isso o botao abre o Instagram quando o formato e feed e o Business Suite
+quando e story. Se um dia o Instagram passar a publicar story pela web, troque
+so essa URL em gerador.js.

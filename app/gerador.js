@@ -368,8 +368,13 @@ async function lerZip(file){
     const b = await paraBlob(it);
     if(!b){ if(aba) aba.close(); recado('Não consegui gerar o PNG.'); return; }
     entregar(nomeDe(it, atual), b);
-    if(aba) aba.location = 'https://www.instagram.com/';
-    else recado('Baixada. O navegador bloqueou a aba do Instagram — abra à mão.');
+    // No PC o Instagram so publica feed: o menu Criar tem Postar, Video ao vivo
+    // e Anuncio, e nao story. Story pelo computador so pelo Meta Business Suite,
+    // que tem compositor proprio com a aba "Story do Instagram".
+    if(aba) aba.location = fmt==='story'
+      ? 'https://business.facebook.com/latest/story_composer/'
+      : 'https://www.instagram.com/';
+    else recado('Baixada. O navegador bloqueou a aba — abra o Instagram à mão.');
   });
 
   el('baixarPng').addEventListener('click', async () => {
