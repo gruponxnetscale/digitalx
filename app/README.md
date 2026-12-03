@@ -1,36 +1,53 @@
 # app/ — sistema interno da Digital X
 
-Gerador de arte de exame para o Instagram. Fica em
-https://clinicadigitalx.com.br/app/ e é protegido por login.
+Gerador de arte de exame para o Instagram, em
+https://clinicadigitalx.com.br/app/
 
-## Como instalar (uma vez)
+## O que ele faz
 
-1. **Supabase** — crie o projeto (ou use um existente). Em
-   *Project Settings -> API* copie a **Project URL** e a **anon public key**
-   e coloque em `config.js`. Esses dois valores são públicos por natureza:
-   podem ficar no código.
-2. Em *SQL Editor*, cole o conteúdo de `supabase.sql`, troque
-   `SEU-EMAIL@AQUI.COM` pelo seu e-mail e rode. Isso cria a tabela de
-   acessos, as travas e deixa você como admin.
-3. Em *Authentication -> Providers -> Email*, deixe **Confirm email**
-   desligado se quiser que a equipe entre sem confirmar o e-mail.
-4. Abra `/app/`, clique em **Primeiro acesso** e crie sua senha.
+Recebe as radiografias (arraste, Ctrl+V ou seletor de arquivo, em lote),
+sugere onde cortar o cabecalho com nome do paciente, monta a arte no padrao
+do destaque "Diagnostico com precisao" — moldura turquesa, logo no topo,
+legenda embaixo — alternando fundo turquesa e azul, e entrega PNG em
+1080x1920 (story) ou 1080x1350 (feed), uma a uma ou tudo num zip.
 
-## Como liberar alguém
+**As radiografias nao sobem para servidor nenhum.** O recorte e a montagem
+acontecem no navegador de quem esta usando. So o PNG final sai, pelo
+download. A pagina nao tem backend: e HTML, CSS e JavaScript estaticos.
 
-Entre no sistema, aba **Acessos**, digite o e-mail e clique em Liberar.
-A pessoa abre `/app/`, usa **Primeiro acesso** e escolhe a própria senha.
-Quem não está na lista não consegue nem criar conta — a trava está no
-banco, não no navegador.
+## A senha
 
-## Importante
+Fica em `config.js`, na constante `SENHA`. Trocar ali e dar commit ja vale
+para todo mundo. O navegador lembra por 30 dias (`DIAS_LEMBRAR`); o botao
+"Sair" esquece.
 
-As radiografias **não sobem para servidor nenhum**. O recorte e a montagem
-acontecem no navegador de quem está usando, e só o PNG final sai, pelo
-download. O Supabase guarda apenas e-mail e senha de quem tem acesso.
+**Seja honesto sobre o que essa trava e:** a senha esta no codigo-fonte da
+pagina. Quem souber o endereco e abrir o codigo le a senha. Ela serve para
+manter a pagina fora do caminho de quem passa por ali, nao para resistir a
+alguem decidido. Como o sistema nao guarda nada — nem imagem, nem dado de
+paciente — o pior caso e alguem usar o gerador e fazer arte com a logo da
+clinica.
 
-## Não apague esta pasta
+Se um dia isso incomodar, o caminho e login de verdade. O arquivo
+`supabase-para-depois.sql` ja tem a estrutura pronta (tabela de acessos,
+politicas e trava de cadastro no banco). Falta so um projeto no Supabase:
+a conta gruponxdigital@gmail.com esta no limite de 2 projetos do plano
+gratuito, entao seria plano Pro ou uma conta nova, de preferencia no nome
+da propria clinica.
 
-O site principal é exportado do Claude Design por cima da raiz do
-repositório. A pasta `app/` não faz parte dessa exportação e precisa ser
-preservada nos commits de atualização do site.
+## Cuidado com o nome do paciente
+
+O corte do topo e sugerido automaticamente: o sistema procura a primeira
+faixa clara que atravessa a imagem (a tarja do tipo de exame nas
+tomografias, a borda da radiografia nas panoramicas) e corta acima dela.
+Quando nao encontra, marca a miniatura com o selo **CONFERIR** e deixa o
+corte em zero — nesse caso alguem precisa olhar.
+
+Isso resolve cabecalho. **Nao resolve nome queimado no meio da imagem.**
+Radiografia nessa condicao nao deve ser usada.
+
+## Nao apague esta pasta
+
+O site principal e exportado do Claude Design por cima da raiz do
+repositorio. A pasta `app/` nao faz parte dessa exportacao e precisa ser
+preservada nos commits de atualizacao do site.

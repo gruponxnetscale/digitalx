@@ -33,6 +33,9 @@
   .msg{ margin-top:14px; font-size:13px; line-height:1.5; padding:10px 12px; border-radius:9px }
   .msg.erro{ background:rgba(255,92,92,.12); border:1px solid rgba(255,92,92,.45); color:#FFB4B4 }
   .msg.ok{ background:rgba(0,221,227,.1); border:1px solid rgba(0,221,227,.4); color:#9BEFF3 }
+  .trocar{ text-align:center; margin-top:18px }
+  .trocar button{ background:none; border:0; color:#93A6CE; font:inherit; font-size:12.5px; cursor:pointer; text-decoration:underline; padding:4px }
+  .trocar button:hover{ color:var(--ciano) }
 
   /* ---- barra de cima ---- */
   .barra{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 30px; border-bottom:1px solid rgba(232,238,251,.12); flex-wrap:wrap }
@@ -96,15 +99,12 @@
     <p class="sub" id="loginSub">Acesso restrito à equipe.</p>
 
     <form id="formLogin" autocomplete="on">
-      <label for="email">E-mail</label>
-      <input type="email" id="email" required autocomplete="username" placeholder="voce@clinicadigitalx.com.br">
       <label for="senha">Senha</label>
-      <input type="password" id="senha" required autocomplete="current-password" minlength="8">
+      <input type="password" id="senha" required autocomplete="current-password" inputmode="numeric">
       <button class="bt" type="submit" id="btEntrar">Entrar</button>
-      <button class="bt sec" type="button" id="btModo">Primeiro acesso</button>
     </form>
     <div class="msg" id="loginMsg" hidden></div>
-  </div>
+      </div>
 </div>
 
 <!-- ============ SISTEMA ============ -->
@@ -112,11 +112,9 @@
   <div class="barra">
     <div class="marca">
       <img src="./logo.png" alt="Digital X">
-      <span class="quem" id="quem"></span>
+      <span class="quem">Sistema interno</span>
     </div>
     <div class="abas">
-      <button class="opt" data-aba="gerador" aria-pressed="true" style="min-width:96px">Gerador</button>
-      <button class="opt" data-aba="acessos" aria-pressed="false" style="min-width:96px" id="abaAcessos" hidden>Acessos</button>
       <button class="opt" id="btSair" style="min-width:72px">Sair</button>
     </div>
   </div>
@@ -194,174 +192,46 @@
     </div>
   </div>
 
-  <!-- ---- acessos ---- -->
-  <div id="telaAcessos" class="acessos" hidden>
-    <header class="titulo" style="padding:0 0 14px">
-      <h2>Acessos</h2>
-      <p>Quem está nesta lista pode criar a senha e entrar no sistema. Quem não está não consegue nem criar conta.</p>
-    </header>
-
-    <form class="formAcesso" id="formAcesso">
-      <div>
-        <label for="novoEmail">Liberar e-mail</label>
-        <input type="email" id="novoEmail" required placeholder="pessoa@exemplo.com">
-      </div>
-      <button class="bt" type="submit" id="btLiberar">Liberar</button>
-    </form>
-    <div class="caixa"><input type="checkbox" id="novoAdmin"><label for="novoAdmin" style="margin:0; text-transform:none; letter-spacing:0; font-size:13px; font-weight:500; color:#93A6CE">Também pode gerenciar acessos (admin)</label></div>
-    <div class="msg" id="acessoMsg" hidden></div>
-
-    <table>
-      <thead><tr><th>E-mail</th><th style="width:110px">Papel</th><th style="width:120px">Liberado em</th><th style="width:90px"></th></tr></thead>
-      <tbody id="listaAcessos"><tr><td colspan="4" style="color:#6F84B4">Carregando…</td></tr></tbody>
-    </table>
-  </div>
 </div>
 
 <script type="module">
-import { SUPABASE_URL, SUPABASE_ANON } from './config.js';
+import { SENHA, DIAS_LEMBRAR } from './config.js';
 import { iniciarGerador } from './gerador.js';
 
 const el = id => document.getElementById(id);
-const aviso = (alvo, texto, tipo='erro') => {
-  const d = el(alvo); d.textContent = texto; d.className = 'msg '+tipo; d.hidden = !texto;
-};
+const CHAVE = 'dx_app_entrou';
+let geradorPronto = false;
 
-const parado = (titulo, texto) => {
-  el('loginTitulo').textContent = titulo;
-  el('loginSub').textContent = texto;
-  el('formLogin').hidden = true;
-};
+function entrar(){
+  el('portao').hidden = true;
+  el('app').hidden = false;
+  if(!geradorPronto){ iniciarGerador(); geradorPronto = true; }
+}
+function lembrado(){
+  try{
+    const ate = Number(localStorage.getItem(CHAVE) || 0);
+    return ate > Date.now();
+  }catch(e){ return false; }
+}
 
-if(!SUPABASE_URL || SUPABASE_URL.startsWith('COLE_AQUI')){
-  parado('Falta configurar',
-    'O arquivo app/config.js ainda está com os valores de exemplo. Coloque a Project URL e a anon key do Supabase.');
-} else {
-  // a biblioteca vem de CDN: se cair, a pagina precisa avisar em vez de morrer calada
-  let createClient = null;
-  for(const fonte of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
-                      'https://esm.sh/@supabase/supabase-js@2']){
-    try { ({ createClient } = await import(fonte)); if(createClient) break; } catch(e){}
-  }
-  if(!createClient){
-    parado('Sem conexão',
-      'Não consegui carregar a biblioteca de login. Verifique a internet e recarregue a página.');
+el('formLogin').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = el('loginMsg');
+  if(el('senha').value === SENHA){
+    try{ localStorage.setItem(CHAVE, String(Date.now() + DIAS_LEMBRAR*86400000)); }catch(err){}
+    entrar();
   } else {
-    arrancar(createClient);
+    d.textContent = 'Senha incorreta.'; d.className = 'msg erro'; d.hidden = false;
+    el('senha').value = ''; el('senha').focus();
   }
-}
+});
 
-function arrancar(createClient){
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
-  let modo = 'entrar', geradorPronto = false, eu = null;
+el('btSair').addEventListener('click', () => {
+  try{ localStorage.removeItem(CHAVE); }catch(e){}
+  location.reload();
+});
 
-  el('btModo').addEventListener('click', () => {
-    modo = modo === 'entrar' ? 'criar' : 'entrar';
-    const criar = modo === 'criar';
-    el('loginTitulo').textContent = criar ? 'Primeiro acesso' : 'Sistema interno';
-    el('loginSub').textContent = criar
-      ? 'Use o e-mail que foi liberado para você e escolha uma senha de pelo menos 8 caracteres.'
-      : 'Acesso restrito à equipe.';
-    el('btEntrar').textContent = criar ? 'Criar senha' : 'Entrar';
-    el('btModo').textContent = criar ? 'Já tenho senha' : 'Primeiro acesso';
-    el('senha').autocomplete = criar ? 'new-password' : 'current-password';
-    aviso('loginMsg','');
-  });
-
-  el('formLogin').addEventListener('submit', async e => {
-    e.preventDefault();
-    const email = el('email').value.trim().toLowerCase(), senha = el('senha').value;
-    el('btEntrar').disabled = true; aviso('loginMsg','');
-    try{
-      if(modo === 'criar'){
-        const { error } = await sb.auth.signUp({ email, password: senha });
-        if(error) throw error;
-        const { data } = await sb.auth.getSession();
-        if(!data.session){
-          aviso('loginMsg','Conta criada. Confirme pelo link que chegou no e-mail e depois entre com a senha.','ok');
-          modo='entrar'; el('btModo').click(); el('btModo').click();
-        }
-      } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password: senha });
-        if(error) throw error;
-      }
-    }catch(err){
-      const m = (err && err.message || '').toLowerCase();
-      aviso('loginMsg',
-        m.includes('autorizacao') || m.includes('autorização') || m.includes('database error')
-          ? 'Esse e-mail não está liberado. Peça para alguém da equipe liberar em Acessos.'
-        : m.includes('invalid login') ? 'E-mail ou senha incorretos.'
-        : m.includes('already registered') ? 'Esse e-mail já tem senha. Use "Já tenho senha".'
-        : (err.message || 'Não consegui entrar.'));
-    }
-    el('btEntrar').disabled = false;
-  });
-
-  el('btSair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
-
-  document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => {
-    document.querySelectorAll('[data-aba]').forEach(o => o.setAttribute('aria-pressed', String(o===b)));
-    el('telaGerador').hidden = b.dataset.aba !== 'gerador';
-    el('telaAcessos').hidden = b.dataset.aba !== 'acessos';
-    if(b.dataset.aba === 'acessos') listar();
-  });
-
-  async function listar(){
-    const corpo = el('listaAcessos');
-    const { data, error } = await sb.from('acessos').select('*').order('criado_em');
-    if(error){ corpo.innerHTML = '<tr><td colspan="4" style="color:#FFB4B4">Não consegui ler a lista: '+error.message+'</td></tr>'; return; }
-    corpo.innerHTML = '';
-    (data||[]).forEach(r => {
-      const tr = document.createElement('tr');
-      const td1 = document.createElement('td'); td1.textContent = r.email;
-      const td2 = document.createElement('td');
-      if(r.admin){ const s=document.createElement('span'); s.className='tag'; s.textContent='ADMIN'; td2.appendChild(s); }
-      else td2.textContent = 'equipe';
-      const td3 = document.createElement('td');
-      td3.style.color = '#93A6CE'; td3.style.fontSize = '12.5px';
-      td3.textContent = r.criado_em ? new Date(r.criado_em).toLocaleDateString('pt-BR') : '';
-      const td4 = document.createElement('td');
-      if(r.email !== eu){
-        const b = document.createElement('button'); b.className='remover'; b.textContent='Remover';
-        b.onclick = async () => {
-          if(!confirm('Tirar o acesso de '+r.email+'?')) return;
-          const { error } = await sb.from('acessos').delete().eq('email', r.email);
-          aviso('acessoMsg', error ? 'Não consegui remover: '+error.message : r.email+' removido da lista.', error?'erro':'ok');
-          listar();
-        };
-        td4.appendChild(b);
-      }
-      tr.append(td1, td2, td3, td4); corpo.appendChild(tr);
-    });
-    if(!corpo.children.length) corpo.innerHTML = '<tr><td colspan="4" style="color:#6F84B4">Ninguém liberado ainda.</td></tr>';
-  }
-
-  el('formAcesso').addEventListener('submit', async e => {
-    e.preventDefault();
-    const email = el('novoEmail').value.trim().toLowerCase();
-    el('btLiberar').disabled = true; aviso('acessoMsg','');
-    const { error } = await sb.from('acessos').insert({ email, admin: el('novoAdmin').checked, criado_por: eu });
-    if(error) aviso('acessoMsg', error.message.includes('duplicate') ? 'Esse e-mail já está liberado.' : 'Não consegui liberar: '+error.message);
-    else { aviso('acessoMsg', email+' liberado. Agora ele entra em "Primeiro acesso" e escolhe a senha.','ok');
-           el('novoEmail').value=''; el('novoAdmin').checked=false; listar(); }
-    el('btLiberar').disabled = false;
-  });
-
-  async function entrou(sessao){
-    eu = sessao.user.email.toLowerCase();
-    el('quem').textContent = eu;
-    el('portao').hidden = true; el('app').hidden = false;
-    const { data } = await sb.from('acessos').select('admin').eq('email', eu).maybeSingle();
-    el('abaAcessos').hidden = !(data && data.admin);
-    if(!geradorPronto){ iniciarGerador(); geradorPronto = true; }
-  }
-
-  sb.auth.onAuthStateChange((_ev, sessao) => {
-    if(sessao) entrou(sessao);
-    else { el('app').hidden = true; el('portao').hidden = false; }
-  });
-  sb.auth.getSession().then(({data}) => { if(data.session) entrou(data.session); });
-}
+if(lembrado()) entrar(); else el('senha').focus();
 </script>
 </body>
 </html>
