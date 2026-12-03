@@ -265,6 +265,7 @@ async function lerZip(file){
     el('baixarPng').textContent = q ? 'Baixar '+q+(q>1?' em PNG':' em PNG') : 'Baixar em PNG';
     el('baixarZip').textContent = q ? 'Baixar '+q+' num zip' : 'Baixar num zip';
     el('contaSel').textContent = itens.length ? q+' de '+itens.length+' selecionada'+(q===1?'':'s') : '';
+    el('compartilhar').textContent = fmt==='story' ? 'Postar no story' : 'Postar no feed';
   }
   function recado(t){ el('status').textContent = t; setTimeout(sincroniza, 4000); }
 
@@ -334,29 +335,42 @@ async function lerZip(file){
     entregar(nomeDe(it, atual), b); recado('Baixada.');
   });
 
-  // O celular tem o seletor nativo de compartilhamento, com o Instagram na lista.
-  // O computador nao tem, entao la o botao nem aparece.
+  // Dois caminhos pro mesmo botao. No celular existe o seletor nativo e o
+  // Instagram aparece nele. No computador nao existe, entao a arte e baixada e
+  // o Instagram abre numa aba pra arrastar o arquivo.
   const daPraCompartilhar = () => {
     try{
       return !!navigator.canShare &&
         navigator.canShare({ files:[ new File([new Uint8Array(1)], 'a.png', { type:'image/png' }) ] });
     }catch(e){ return false; }
   };
-  if(daPraCompartilhar()){
-    el('compartilhar').hidden = false;
-    el('compartilhar').addEventListener('click', async () => {
-      const it = itens[atual]; if(!it) return;
+  const noCelular = daPraCompartilhar();
+  el('compartilhar').hidden = false;
+  el('comoPostar').hidden = noCelular;
+
+  el('compartilhar').addEventListener('click', async () => {
+    const it = itens[atual]; if(!it) return;
+
+    if(noCelular){
       const b = await paraBlob(it);
       if(!b){ recado('Não consegui gerar o PNG.'); return; }
       try{
         await navigator.share({ files:[ new File([b], nomeDe(it, atual), { type:'image/png' }) ] });
-        recado('Enviado pro compartilhamento.');
       }catch(e){
-        // o usuario fechar o seletor nao e erro
         if(e && e.name !== 'AbortError') recado('O compartilhamento não abriu. Use o botão de baixar.');
       }
-    });
-  }
+      return;
+    }
+
+    // A aba precisa ser aberta aqui, no clique: aberta depois do await o
+    // navegador trata como pop-up e bloqueia.
+    const aba = window.open('', '_blank');
+    const b = await paraBlob(it);
+    if(!b){ if(aba) aba.close(); recado('Não consegui gerar o PNG.'); return; }
+    entregar(nomeDe(it, atual), b);
+    if(aba) aba.location = 'https://www.instagram.com/';
+    else recado('Baixada. O navegador bloqueou a aba do Instagram — abra à mão.');
+  });
 
   el('baixarPng').addEventListener('click', async () => {
     const quais = itens.map((it,i) => ({it,i})).filter(x => x.it.sel);
