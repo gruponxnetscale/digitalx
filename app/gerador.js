@@ -259,6 +259,7 @@ async function lerZip(file){
     el('status').textContent = it ? (it.nome+' — '+it.img.naturalWidth+'×'+it.img.naturalHeight+' px') : 'Nenhuma imagem carregada.';
     const q = itens.filter(x => x.sel).length;
     el('baixarUma').disabled = !it;
+    el('compartilhar').disabled = !it;
     el('baixarPng').disabled = !q;
     el('baixarZip').disabled = !q;
     el('baixarPng').textContent = q ? 'Baixar '+q+(q>1?' em PNG':' em PNG') : 'Baixar em PNG';
@@ -332,6 +333,30 @@ async function lerZip(file){
     if(!b){ recado('Não consegui gerar o PNG.'); return; }
     entregar(nomeDe(it, atual), b); recado('Baixada.');
   });
+
+  // O celular tem o seletor nativo de compartilhamento, com o Instagram na lista.
+  // O computador nao tem, entao la o botao nem aparece.
+  const daPraCompartilhar = () => {
+    try{
+      return !!navigator.canShare &&
+        navigator.canShare({ files:[ new File([new Uint8Array(1)], 'a.png', { type:'image/png' }) ] });
+    }catch(e){ return false; }
+  };
+  if(daPraCompartilhar()){
+    el('compartilhar').hidden = false;
+    el('compartilhar').addEventListener('click', async () => {
+      const it = itens[atual]; if(!it) return;
+      const b = await paraBlob(it);
+      if(!b){ recado('Não consegui gerar o PNG.'); return; }
+      try{
+        await navigator.share({ files:[ new File([b], nomeDe(it, atual), { type:'image/png' }) ] });
+        recado('Enviado pro compartilhamento.');
+      }catch(e){
+        // o usuario fechar o seletor nao e erro
+        if(e && e.name !== 'AbortError') recado('O compartilhamento não abriu. Use o botão de baixar.');
+      }
+    });
+  }
 
   el('baixarPng').addEventListener('click', async () => {
     const quais = itens.map((it,i) => ({it,i})).filter(x => x.it.sel);

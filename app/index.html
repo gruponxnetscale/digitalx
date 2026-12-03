@@ -172,11 +172,13 @@
       </div>
 
       <div class="campo">
+        <button class="bt" id="compartilhar" hidden disabled>Postar no Instagram</button>
         <button class="bt" id="baixarUma" disabled>Baixar esta</button>
         <button class="bt sec" id="baixarPng" disabled>Baixar em PNG</button>
         <button class="bt sec" id="baixarZip" disabled>Baixar num zip</button>
         <div class="dica" id="status" style="margin-top:9px">Nenhuma imagem carregada.</div>
         <div class="dica" style="margin-top:4px">Baixando várias em PNG, o navegador pode pedir permissão uma vez.</div>
+        <div class="dica" style="margin-top:4px">O botão de postar aparece só no celular: ele abre o compartilhamento do telefone, e você escolhe Instagram e depois Story ou Feed.</div>
         <div class="alerta">Confira na prévia se sobrou algum dado do paciente antes de postar. Se o nome estiver no meio da imagem, e não no cabeçalho, o corte não resolve — nesse caso não use essa radiografia.</div>
       </div>
     </div>
@@ -208,8 +210,8 @@
 </div>
 
 <script type="module">
-import { SENHA, DIAS_LEMBRAR } from './config.js?v=5';
-import { iniciarGerador } from './gerador.js?v=5';
+import { SENHA, DIAS_LEMBRAR } from './config.js?v=6';
+import { iniciarGerador } from './gerador.js?v=6';
 
 const el = id => document.getElementById(id);
 const CHAVE = 'dx_app_entrou';

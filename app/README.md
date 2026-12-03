@@ -92,3 +92,19 @@ Sao dois, e nao da para trocar um pelo outro:
 
 - `logo.png` — branca, usada **dentro da arte**, sobre a moldura preta.
 - `logo-escura.png` — azul, usada **na interface**, sobre o fundo branco.
+
+## Postar no Instagram
+
+O botao aparece **so no celular**. Ele entrega o PNG ao seletor de
+compartilhamento do telefone, onde o Instagram e uma das opcoes; story ou feed
+voce escolhe dentro do proprio app.
+
+Nao da para abrir direto o compositor de story ou de feed com a arte ja dentro.
+O Instagram so aceita isso de aplicativos registrados na Meta, pela area de
+transferencia do sistema, e uma pagina web nao escreve ali. A outra via seria a
+Graph API, que publica de verdade mas exige que a imagem esteja numa URL
+publica: radiografia de paciente em URL publica nao da, entao esse caminho esta
+descartado de proposito.
+
+No computador o botao fica escondido, porque nao existe seletor nativo para
+entregar o arquivo.
