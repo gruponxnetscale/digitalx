@@ -140,7 +140,11 @@ export function iniciarGerador(){
     });
     el('vazio').hidden = itens.length > 0;
     el('grade').hidden = visao!=='grade' || !itens.length;
-    el('unica').hidden = visao!=='unica' || !itens.length;
+    el('unica').hidden = !itens.length;  // a previa grande aparece nas duas visoes
+    const topo = el('previaTopo');
+    topo.hidden = visao!=='grade' || !itens.length;
+    const aberta = itens[atual];
+    topo.textContent = aberta ? 'Editando a ' + (atual+1) + ' — ' + aberta.nome : '';
     const faltam = itens.filter(x => !x.certo).length;
     el('titulo').textContent = itens.length
       ? itens.length+' exame'+(itens.length>1?'s':'')+(faltam? ' — '+faltam+' pra conferir' : ' — tudo conferido')
@@ -232,7 +236,7 @@ async function lerZip(file){
         im.onload = () => {
           const p = palpiteCorte(im);
           itens.push({ img:im, nome:f.name||'exame', corte:+p.pct.toFixed(1), corteBase:0,
-                       certo:p.certo, sel:true, fundo:(itens.length%2===0)?'claro':'azul', legenda:el('legenda').value });
+                       certo:p.certo, sel:false, fundo:(itens.length%2===0)?'claro':'azul', legenda:el('legenda').value });
           if(atual < 0){ atual = 0; aplicarAtual(); }
           if(--faltam === 0){ tudo(); if(pendencia){ recado(pendencia); pendencia=''; } }
         };

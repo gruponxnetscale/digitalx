@@ -77,6 +77,7 @@
   .marcar[aria-pressed=true]{ background:var(--ciano); border-color:#FFFFFF }
   .tirar{ position:absolute; top:14px; right:14px; width:26px; height:26px; border-radius:50%; border:2px solid #FFFFFF; background:rgba(255,255,255,.8); color:var(--tinta); font-size:15px; line-height:1; cursor:pointer; box-shadow:0 1px 4px rgba(16,32,92,.3) }
 
+  .previaTopo{ margin:20px 0 12px; padding-top:18px; border-top:1px solid var(--borda); font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--fraco); text-align:center }
   .unica{ display:flex; align-items:center; justify-content:center; gap:16px }
   .unica canvas{ width:100%; max-width:330px; height:auto; border-radius:10px; display:block; box-shadow:0 14px 40px rgba(31,56,146,.18) }
   .seta{ flex:none; width:44px; height:44px; border-radius:50%; border:1px solid #CBD8EE; background:#FFFFFF; color:var(--azul); font-size:20px; line-height:1; cursor:pointer }
@@ -192,6 +193,7 @@
         </div>
       </div>
       <div id="grade" class="grade"></div>
+      <div id="previaTopo" class="previaTopo" hidden>Clique numa arte da grade para abri-la aqui</div>
       <div id="unica" class="unica" hidden>
         <button class="seta" id="antes" title="Anterior (seta esquerda)">‹</button>
         <div class="meio">
@@ -206,8 +208,8 @@
 </div>
 
 <script type="module">
-import { SENHA, DIAS_LEMBRAR } from './config.js?v=4';
-import { iniciarGerador } from './gerador.js?v=4';
+import { SENHA, DIAS_LEMBRAR } from './config.js?v=5';
+import { iniciarGerador } from './gerador.js?v=5';
 
 const el = id => document.getElementById(id);
 const CHAVE = 'dx_app_entrou';
