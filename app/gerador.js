@@ -14,7 +14,7 @@ export function iniciarGerador(){
   logo.onload = () => { logoOk = true; tudo(); };
   logo.src = './logo.png';
 
-  let itens = [], atual = -1, fmt = 'story', visao = 'grade';
+  let itens = [], atual = -1, fmt = 'story', visao = 'grade', pendencia = '';
 
   /* ---------- palpite de onde cortar o cabecalho ---------- */
   function palpiteCorte(im){
@@ -126,10 +126,83 @@ export function iniciarGerador(){
       : 'Nenhuma imagem';
   }
 
+
+/* ---------- abrir zip ----------
+   Le o indice central do arquivo, descompacta o que estiver em deflate
+   (que e o que o Windows e o Drive geram) e devolve so as imagens. */
+const IMAGEM = /\.(png|jpe?g|webp|gif|bmp|avif)$/i;
+const RECUSADA = /\.(heic|heif|tiff?|dcm|pdf)$/i;
+
+async function inflar(bytes){
+  const fluxo = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(fluxo).arrayBuffer());
+}
+
+async function lerZip(file){
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const dv = new DataView(buf.buffer);
+  // o indice fica no fim: procura a assinatura de tras pra frente
+  let fim = -1;
+  for(let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ fim = i; break; }
+  }
+  if(fim < 0) throw new Error('Não parece um zip válido.');
+  const quantos = dv.getUint16(fim + 10, true);
+  let p = dv.getUint32(fim + 16, true);
+
+  const achadas = [], recusadas = [], falharam = [];
+  for(let n = 0; n < quantos; n++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const flag    = dv.getUint16(p + 8, true);
+    const metodo  = dv.getUint16(p + 10, true);
+    const compr   = dv.getUint32(p + 20, true);
+    const tamNome = dv.getUint16(p + 28, true);
+    const tamEx   = dv.getUint16(p + 30, true);
+    const tamCom  = dv.getUint16(p + 32, true);
+    const ondeLH  = dv.getUint32(p + 42, true);
+    const nome    = new TextDecoder(flag & 0x800 ? 'utf-8' : 'utf-8')
+                      .decode(buf.subarray(p + 46, p + 46 + tamNome));
+    p += 46 + tamNome + tamEx + tamCom;
+
+    const curto = nome.split('/').pop();
+    if(!curto || nome.endsWith('/') || nome.startsWith('__MACOSX/') || curto.startsWith('.')) continue;
+    if(RECUSADA.test(curto)){ recusadas.push(curto); continue; }
+    if(!IMAGEM.test(curto)) continue;
+    if(flag & 0x1){ falharam.push(curto + ' (protegido por senha)'); continue; }
+
+    // o cabecalho local tem o proprio tamanho de "extra", que pode diferir do indice
+    const exLocal = dv.getUint16(ondeLH + 28, true);
+    const nomeLocal = dv.getUint16(ondeLH + 26, true);
+    const inicio = ondeLH + 30 + nomeLocal + exLocal;
+    const cru = buf.subarray(inicio, inicio + compr);
+    try{
+      const dados = metodo === 0 ? cru : metodo === 8 ? await inflar(cru) : null;
+      if(!dados){ falharam.push(curto + ' (compressão não suportada)'); continue; }
+      achadas.push(new File([dados], curto, { type: 'image/' + (/\.png$/i.test(curto) ? 'png' : 'jpeg') }));
+    }catch(e){ falharam.push(curto); }
+  }
+  return { achadas, recusadas, falharam };
+}
+
   /* ---------- entrada ---------- */
-  function carregar(files){
-    const lista = [...files].filter(f => f && f.type && f.type.startsWith('image/'));
-    if(!lista.length) return;
+  async function carregar(files){
+    const todos = [...files].filter(Boolean);
+    const zips = todos.filter(f => /\.zip$/i.test(f.name||'') || f.type === 'application/zip' || f.type === 'application/x-zip-compressed');
+    let lista = todos.filter(f => f.type && f.type.startsWith('image/'));
+
+    for(const z of zips){
+      el('status').textContent = 'Abrindo ' + z.name + '…';
+      try{
+        const { achadas, recusadas, falharam } = await lerZip(z);
+        lista = lista.concat(achadas);
+        const sobras = [];
+        if(recusadas.length) sobras.push(recusadas.length + ' em formato que o navegador não abre (' + recusadas.slice(0,3).join(', ') + (recusadas.length>3?'…':'') + ')');
+        if(falharam.length) sobras.push(falharam.length + ' que não consegui ler');
+        if(!achadas.length) pendencia = 'Nenhuma imagem utilizável em ' + z.name + (sobras.length ? ' — ' + sobras.join('; ') : '') + '.';
+        else if(sobras.length) pendencia = achadas.length + ' imagens de ' + z.name + '. Ficou de fora: ' + sobras.join('; ') + '.';
+      }catch(e){ pendencia = 'Não consegui abrir ' + z.name + ': ' + e.message; }
+    }
+    if(!lista.length){ if(pendencia){ recado(pendencia); pendencia=''; } return; }
     let faltam = lista.length;
     lista.forEach(f => {
       const fr = new FileReader();
@@ -140,9 +213,9 @@ export function iniciarGerador(){
           itens.push({ img:im, nome:f.name||'exame', corte:+p.pct.toFixed(1), corteBase:0,
                        certo:p.certo, fundo:(itens.length%2===0)?'claro':'azul', legenda:el('legenda').value });
           if(atual < 0){ atual = 0; aplicarAtual(); }
-          if(--faltam === 0) tudo();
+          if(--faltam === 0){ tudo(); if(pendencia){ recado(pendencia); pendencia=''; } }
         };
-        im.onerror = () => { if(--faltam === 0) tudo(); };
+        im.onerror = () => { if(--faltam === 0){ tudo(); if(pendencia){ recado(pendencia); pendencia=''; } } };
         im.src = fr.result;
       };
       fr.readAsDataURL(f);

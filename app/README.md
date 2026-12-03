@@ -5,7 +5,8 @@ https://clinicadigitalx.com.br/app/
 
 ## O que ele faz
 
-Recebe as radiografias (arraste, Ctrl+V ou seletor de arquivo, em lote),
+Recebe as radiografias (arraste, Ctrl+V, seletor de arquivo ou um **zip
+inteiro** baixado do Drive, em lote),
 sugere onde cortar o cabecalho com nome do paciente, monta a arte no padrao
 do destaque "Diagnostico com precisao" — moldura turquesa, logo no topo,
 legenda embaixo — alternando fundo turquesa e azul, e entrega PNG em
@@ -51,3 +52,18 @@ Radiografia nessa condicao nao deve ser usada.
 O site principal e exportado do Claude Design por cima da raiz do
 repositorio. A pasta `app/` nao faz parte dessa exportacao e precisa ser
 preservada nos commits de atualizacao do site.
+
+## Zip
+
+Da pra jogar o zip direto, do jeito que o Google Drive entrega quando voce
+baixa uma pasta. O sistema le o indice do arquivo e descompacta no proprio
+navegador — aceita tanto deflate (o que Drive e Windows geram) quanto
+arquivos sem compressao.
+
+Ignora sozinho: pastas, lixo do macOS (`__MACOSX/`) e arquivos ocultos.
+Avisa, em vez de falhar calado, quando encontra algo que o navegador nao
+consegue abrir — **.HEIC e .HEIF, que e o padrao de foto do iPhone**, alem
+de .pdf, .tiff e .dcm. Zip protegido por senha tambem e reportado.
+
+Se o lote vier do iPhone, converta pra JPG antes de zipar; nenhum navegador
+decodifica HEIC.

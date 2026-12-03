@@ -123,7 +123,7 @@
   <div id="telaGerador">
     <header class="titulo">
       <h2>Gerador de arte de exame</h2>
-      <p>Solte as radiografias, cole com Ctrl+V ou escolha os arquivos — pode jogar o lote inteiro de uma vez. Cada uma já entra com o corte do cabeçalho sugerido e o fundo alternando. Confira na grade, ajuste o que precisar e baixe tudo num zip. Nada sobe para servidor: a imagem fica só no seu navegador.</p>
+      <p>Solte as radiografias, cole com Ctrl+V ou escolha os arquivos — pode jogar o lote inteiro de uma vez, inclusive um zip baixado do Drive. Cada uma já entra com o corte do cabeçalho sugerido e o fundo alternando. Confira na grade, ajuste o que precisar e baixe tudo num zip. Nada sobe para servidor: a imagem fica só no seu navegador.</p>
     </header>
 
     <div class="wrap">
@@ -131,9 +131,9 @@
         <div class="campo">
           <div class="solta" id="solta" tabindex="0" role="button" aria-label="Escolher radiografias">
             <b>Solte as radiografias aqui</b>
-            <span>ou clique para escolher &middot; Ctrl+V pra colar<br>pode soltar várias de uma vez</span>
+            <span>ou clique para escolher &middot; Ctrl+V pra colar<br>pode soltar várias de uma vez, ou um <b>zip</b> inteiro</span>
           </div>
-          <input type="file" id="arquivo" accept="image/*" multiple hidden>
+          <input type="file" id="arquivo" accept="image/*,.zip,application/zip,application/x-zip-compressed" multiple hidden>
         </div>
         <div class="campo">
           <label for="corteTopo">Cortar do topo — <span id="corteTopoVal">0%</span></label>
