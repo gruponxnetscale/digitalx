@@ -10,14 +10,14 @@
 <style>
   :root{
     --azul:#1F3892; --ciano:#00DDE3; --tinta:#10205C;
-    --fraco:#5A74B8; --borda:#DCE5F4; --painel:#F5F8FD;
+    --fraco:#5A74B8; --borda:#D3DEF2; --painel:#FFFFFF; --fundo:#E9F0FB;
   }
   *{ box-sizing:border-box }
   [hidden]{ display:none !important }
-  body{ margin:0; font-family:Poppins,system-ui,sans-serif; background:#FFFFFF; color:var(--tinta) }
+  body{ margin:0; font-family:Poppins,system-ui,sans-serif; background:var(--fundo); color:var(--tinta) }
 
   /* ---- porta de entrada ---- */
-  .portao{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:#F5F8FD }
+  .portao{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px }
   .cartaoLogin{ width:100%; max-width:380px; background:#FFFFFF; border:1px solid var(--borda); border-radius:18px; padding:32px; box-shadow:0 12px 40px rgba(31,56,146,.08) }
   .cartaoLogin img{ height:38px; width:auto; display:block; margin:0 auto 24px }
   .cartaoLogin h1{ margin:0 0 6px; font-size:19px; font-weight:800; text-align:center }
@@ -37,7 +37,7 @@
   .msg.ok{ background:#E6FAFB; border:1px solid #9BE7EC; color:#0B6B71 }
 
   /* ---- barra ---- */
-  .barra{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 30px; border-bottom:1px solid var(--borda); flex-wrap:wrap }
+  .barra{ background:#FFFFFF; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 30px; border-bottom:1px solid var(--borda); flex-wrap:wrap }
   .barra .marca{ display:flex; align-items:center; gap:14px }
   .barra img{ height:24px; width:auto; display:block }
   .barra .quem{ font-size:12.5px; color:var(--fraco) }
@@ -48,7 +48,7 @@
 
   .wrap{ display:grid; grid-template-columns:minmax(290px,360px) 1fr; gap:22px; padding:18px 30px 60px; align-items:start }
   @media (max-width:980px){ .wrap{ grid-template-columns:1fr } }
-  .painel{ background:var(--painel); border:1px solid var(--borda); border-radius:16px; padding:18px }
+  .painel{ background:#FFFFFF; border:1px solid var(--borda); border-radius:16px; padding:18px }
   .campo{ margin-bottom:18px } .campo:last-child{ margin-bottom:0 }
   .linha{ display:flex; gap:7px; flex-wrap:wrap }
   .opt{ flex:1; min-width:88px; padding:9px 6px; border-radius:9px; border:1px solid #CBD8EE; background:#FFFFFF; color:var(--azul); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer }
@@ -206,8 +206,8 @@
 </div>
 
 <script type="module">
-import { SENHA, DIAS_LEMBRAR } from './config.js';
-import { iniciarGerador } from './gerador.js';
+import { SENHA, DIAS_LEMBRAR } from './config.js?v=4';
+import { iniciarGerador } from './gerador.js?v=4';
 
 const el = id => document.getElementById(id);
 const CHAVE = 'dx_app_entrou';
