@@ -93,33 +93,28 @@ Sao dois, e nao da para trocar um pelo outro:
 - `logo.png` — branca, usada **dentro da arte**, sobre a moldura preta.
 - `logo-escura.png` — azul, usada **na interface**, sobre o fundo branco.
 
-## Postar no Instagram
+## Mandar a arte pro celular
 
-O botao aparece **so no celular**. Ele entrega o PNG ao seletor de
-compartilhamento do telefone, onde o Instagram e uma das opcoes; story ou feed
-voce escolhe dentro do proprio app.
+O botao muda conforme o aparelho.
 
-Nao da para abrir direto o compositor de story ou de feed com a arte ja dentro.
-O Instagram so aceita isso de aplicativos registrados na Meta, pela area de
-transferencia do sistema, e uma pagina web nao escreve ali. A outra via seria a
-Graph API, que publica de verdade mas exige que a imagem esteja numa URL
-publica: radiografia de paciente em URL publica nao da, entao esse caminho esta
-descartado de proposito.
+**No celular** ele entrega o PNG ao seletor nativo de compartilhamento, onde
+aparecem Instagram e WhatsApp. Story ou feed voce escolhe dentro do app.
 
-No computador o botao fica escondido, porque nao existe seletor nativo para
-entregar o arquivo.
+**No computador** ele baixa o PNG e abre o WhatsApp Web, pra voce mandar pra si
+mesmo e publicar pelo celular. Anexe pelo **clipe -> Documento**, nao arrastando
+o arquivo pra conversa: arrastado ele vai como foto, e como foto o WhatsApp
+recomprime a imagem e a radiografia perde definicao.
 
-### Para onde o botao abre, no computador
+### O que nao da, e por que
 
-Conferido em 03/12/2026, logado numa conta real:
+Abrir o compositor de story ou de feed ja com a arte dentro so e liberado para
+aplicativos registrados na Meta, pela area de transferencia do sistema; uma
+pagina web nao escreve ali.
 
-- O menu **Criar** do Instagram na web tem Postar, Video ao vivo e Anuncio.
-  Nao tem story. Entao feed pelo PC e nativo, story nao e.
-- Story pelo PC sai pelo **Meta Business Suite**, em
-  `business.facebook.com/latest/story_composer/`, que tem a aba "Story do
-  Instagram", area de arrastar a midia e os botoes de compartilhar agora ou
-  programar.
+A Graph API publicaria de verdade, mas exige a imagem numa URL publica, e
+radiografia de paciente em URL publica esta fora de questao.
 
-Por isso o botao abre o Instagram quando o formato e feed e o Business Suite
-quando e story. Se um dia o Instagram passar a publicar story pela web, troque
-so essa URL em gerador.js.
+Conferido em 03/12/2026 numa conta real: o menu **Criar** do Instagram na web
+tem Postar, Video ao vivo e Anuncio, e nao story. Story pelo computador so pelo
+Meta Business Suite (`business.facebook.com/latest/story_composer/`). Esse
+caminho foi testado e depois trocado pelo WhatsApp, que da menos passos.

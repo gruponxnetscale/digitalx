@@ -15,6 +15,14 @@ export function iniciarGerador(){
   logo.src = './logo.png';
 
   let itens = [], atual = -1, fmt = 'story', visao = 'grade', pendencia = '';
+  // No celular existe o seletor nativo de compartilhamento, com Instagram e
+  // WhatsApp na lista. No computador nao existe, entao a arte vai pro WhatsApp Web.
+  const noCelular = (() => {
+    try{
+      return !!navigator.canShare &&
+        navigator.canShare({ files:[ new File([new Uint8Array(1)], 'a.png', { type:'image/png' }) ] });
+    }catch(e){ return false; }
+  })();
 
   /* ---------- palpite de onde cortar o cabecalho ---------- */
   function palpiteCorte(im){
@@ -265,7 +273,7 @@ async function lerZip(file){
     el('baixarPng').textContent = q ? 'Baixar '+q+(q>1?' em PNG':' em PNG') : 'Baixar em PNG';
     el('baixarZip').textContent = q ? 'Baixar '+q+' num zip' : 'Baixar num zip';
     el('contaSel').textContent = itens.length ? q+' de '+itens.length+' selecionada'+(q===1?'':'s') : '';
-    el('compartilhar').textContent = fmt==='story' ? 'Postar no story' : 'Postar no feed';
+    el('compartilhar').textContent = noCelular ? 'Postar no Instagram' : 'Enviar no WhatsApp';
   }
   function recado(t){ el('status').textContent = t; setTimeout(sincroniza, 4000); }
 
@@ -335,16 +343,6 @@ async function lerZip(file){
     entregar(nomeDe(it, atual), b); recado('Baixada.');
   });
 
-  // Dois caminhos pro mesmo botao. No celular existe o seletor nativo e o
-  // Instagram aparece nele. No computador nao existe, entao a arte e baixada e
-  // o Instagram abre numa aba pra arrastar o arquivo.
-  const daPraCompartilhar = () => {
-    try{
-      return !!navigator.canShare &&
-        navigator.canShare({ files:[ new File([new Uint8Array(1)], 'a.png', { type:'image/png' }) ] });
-    }catch(e){ return false; }
-  };
-  const noCelular = daPraCompartilhar();
   el('compartilhar').hidden = false;
   el('comoPostar').hidden = noCelular;
 
@@ -368,13 +366,11 @@ async function lerZip(file){
     const b = await paraBlob(it);
     if(!b){ if(aba) aba.close(); recado('Não consegui gerar o PNG.'); return; }
     entregar(nomeDe(it, atual), b);
-    // No PC o Instagram so publica feed: o menu Criar tem Postar, Video ao vivo
-    // e Anuncio, e nao story. Story pelo computador so pelo Meta Business Suite,
-    // que tem compositor proprio com a aba "Story do Instagram".
-    if(aba) aba.location = fmt==='story'
-      ? 'https://business.facebook.com/latest/story_composer/'
-      : 'https://www.instagram.com/';
-    else recado('Baixada. O navegador bloqueou a aba — abra o Instagram à mão.');
+    // No PC a arte vai pro WhatsApp e a pessoa publica pelo celular. Anexar como
+    // Documento, e nao como foto: como foto o WhatsApp recomprime e a radiografia
+    // perde definicao.
+    if(aba) aba.location = 'https://web.whatsapp.com/';
+    else recado('Baixada. O navegador bloqueou a aba — abra o WhatsApp à mão.');
   });
 
   el('baixarPng').addEventListener('click', async () => {

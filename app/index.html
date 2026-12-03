@@ -172,13 +172,13 @@
       </div>
 
       <div class="campo">
-        <button class="bt" id="compartilhar" hidden disabled>Postar no story</button>
+        <button class="bt" id="compartilhar" hidden disabled>Enviar no WhatsApp</button>
         <button class="bt" id="baixarUma" disabled>Baixar esta</button>
         <button class="bt sec" id="baixarPng" disabled>Baixar em PNG</button>
         <button class="bt sec" id="baixarZip" disabled>Baixar num zip</button>
         <div class="dica" id="status" style="margin-top:9px">Nenhuma imagem carregada.</div>
         <div class="dica" style="margin-top:4px">Baixando várias em PNG, o navegador pode pedir permissão uma vez.</div>
-        <div class="dica" id="comoPostar" hidden style="margin-top:4px">No computador, postar baixa o PNG e abre a aba certa — é só arrastar o arquivo pra lá. Feed vai pro Instagram; story vai pro Meta Business Suite, porque o Instagram no PC não publica story.</div>
+        <div class="dica" id="comoPostar" hidden style="margin-top:4px">No computador: baixa o PNG e abre o WhatsApp Web. Anexe pelo clipe &rarr; <b>Documento</b>, não arrastando pra conversa — como foto o WhatsApp recomprime e a radiografia perde definição. Aí você abre no celular e posta.</div>
         <div class="alerta">Confira na prévia se sobrou algum dado do paciente antes de postar. Se o nome estiver no meio da imagem, e não no cabeçalho, o corte não resolve — nesse caso não use essa radiografia.</div>
       </div>
     </div>
@@ -210,8 +210,8 @@
 </div>
 
 <script type="module">
-import { SENHA, DIAS_LEMBRAR } from './config.js?v=9';
-import { iniciarGerador } from './gerador.js?v=9';
+import { SENHA, DIAS_LEMBRAR } from './config.js?v=10';
+import { iniciarGerador } from './gerador.js?v=10';
 
 const el = id => document.getElementById(id);
 const CHAVE = 'dx_app_entrou';
