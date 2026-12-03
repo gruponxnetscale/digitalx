@@ -67,3 +67,28 @@ de .pdf, .tiff e .dcm. Zip protegido por senha tambem e reportado.
 
 Se o lote vier do iPhone, converta pra JPG antes de zipar; nenhum navegador
 decodifica HEIC.
+
+## Navegar e escolher
+
+Na visao **Uma so** da pra passar de uma pra outra pelas setas da tela ou
+pelas setas do teclado. A barra de espaco marca e desmarca a atual.
+
+Na **Grade**, cada miniatura tem uma caixa no canto para incluir ou tirar da
+selecao, e um X para remover da lista. "Marcar todas" e "Nenhuma" cuidam do
+lote inteiro.
+
+## Baixar
+
+Tres botoes, nessa ordem:
+
+- **Baixar esta** — so a que esta aberta.
+- **Baixar N em PNG** — cada arte selecionada vira um arquivo separado. Na
+  primeira vez o navegador pede permissao para baixar varios de uma vez.
+- **Baixar N num zip** — tudo num arquivo so.
+
+## Arquivos de logo
+
+Sao dois, e nao da para trocar um pelo outro:
+
+- `logo.png` — branca, usada **dentro da arte**, sobre a moldura preta.
+- `logo-escura.png` — azul, usada **na interface**, sobre o fundo branco.

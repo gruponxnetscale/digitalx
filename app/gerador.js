@@ -97,6 +97,15 @@ export function iniciarGerador(){
     const it = itens[atual], m = MEDIDAS[fmt];
     tela.width = m.w; tela.height = m.h;
     if(it) pintar(ctx, it, m);
+    el('posicao').textContent = itens.length ? (atual+1)+' de '+itens.length : '';
+    el('antes').disabled = atual <= 0;
+    el('depois').disabled = atual >= itens.length - 1;
+  }
+  function andar(passo){
+    if(!itens.length) return;
+    const novo = atual + passo;
+    if(novo < 0 || novo >= itens.length) return;
+    atual = novo; aplicarAtual(); tudo();
   }
   function montarGrade(){
     const g = el('grade'); g.innerHTML = '';
@@ -108,8 +117,20 @@ export function iniciarGerador(){
       mini.width = 180; mini.height = Math.round(180*off.height/off.width);
       mini.getContext('2d').drawImage(off, 0, 0, mini.width, mini.height);
       d.appendChild(mini);
-      if(!it.certo){ const s=document.createElement('div'); s.className='selo'; s.textContent='CONFERIR'; d.appendChild(s); }
-      const n = document.createElement('div'); n.className='nome'; n.textContent=(i+1)+'. '+it.nome; d.appendChild(n);
+
+      const cx = document.createElement('button');
+      cx.className = 'marcar'; cx.type = 'button';
+      cx.setAttribute('aria-pressed', String(!!it.sel));
+      cx.title = it.sel ? 'Tirar da seleção' : 'Incluir na seleção';
+      cx.textContent = it.sel ? '✓' : '';
+      cx.onclick = ev => { ev.stopPropagation(); it.sel = !it.sel; montarGrade(); sincroniza(); };
+      d.appendChild(cx);
+
+      const rod = document.createElement('div'); rod.className = 'rodape';
+      const n = document.createElement('div'); n.className='nome'; n.textContent=(i+1)+'. '+it.nome;
+      rod.appendChild(n);
+      if(!it.certo){ const g=document.createElement('span'); g.className='selo'; g.textContent='CONFERIR'; rod.appendChild(g); }
+      d.appendChild(rod);
       const x = document.createElement('button');
       x.className='tirar'; x.type='button'; x.textContent='×'; x.title='Tirar da lista';
       x.onclick = ev => { ev.stopPropagation(); itens.splice(i,1); if(atual>=itens.length) atual=itens.length-1; aplicarAtual(); tudo(); };
@@ -211,7 +232,7 @@ async function lerZip(file){
         im.onload = () => {
           const p = palpiteCorte(im);
           itens.push({ img:im, nome:f.name||'exame', corte:+p.pct.toFixed(1), corteBase:0,
-                       certo:p.certo, fundo:(itens.length%2===0)?'claro':'azul', legenda:el('legenda').value });
+                       certo:p.certo, sel:true, fundo:(itens.length%2===0)?'claro':'azul', legenda:el('legenda').value });
           if(atual < 0){ atual = 0; aplicarAtual(); }
           if(--faltam === 0){ tudo(); if(pendencia){ recado(pendencia); pendencia=''; } }
         };
@@ -232,9 +253,30 @@ async function lerZip(file){
     el('corteBaseVal').textContent = (+el('corteBase').value).toFixed(1)+'%';
     const it = itens[atual];
     el('status').textContent = it ? (it.nome+' — '+it.img.naturalWidth+'×'+it.img.naturalHeight+' px') : 'Nenhuma imagem carregada.';
-    el('baixarUma').disabled = !it; el('baixarTodas').disabled = !itens.length;
+    const q = itens.filter(x => x.sel).length;
+    el('baixarUma').disabled = !it;
+    el('baixarPng').disabled = !q;
+    el('baixarZip').disabled = !q;
+    el('baixarPng').textContent = q ? 'Baixar '+q+(q>1?' em PNG':' em PNG') : 'Baixar em PNG';
+    el('baixarZip').textContent = q ? 'Baixar '+q+' num zip' : 'Baixar num zip';
+    el('contaSel').textContent = itens.length ? q+' de '+itens.length+' selecionada'+(q===1?'':'s') : '';
   }
   function recado(t){ el('status').textContent = t; setTimeout(sincroniza, 4000); }
+
+  el('antes').addEventListener('click', () => andar(-1));
+  el('depois').addEventListener('click', () => andar(1));
+  document.addEventListener('keydown', e => {
+    if(el('app').hidden) return;
+    const campo = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
+    if(campo && document.activeElement.type !== 'range') return;
+    if(e.key === 'ArrowLeft'){ andar(-1); }
+    else if(e.key === 'ArrowRight'){ andar(1); }
+    else if(e.key === ' ' && !campo && itens[atual]){
+      e.preventDefault(); itens[atual].sel = !itens[atual].sel; tudo();
+    }
+  });
+  el('marcarTodas').addEventListener('click', () => { itens.forEach(i => i.sel = true); tudo(); });
+  el('marcarNada').addEventListener('click', () => { itens.forEach(i => i.sel = false); tudo(); });
 
   el('arquivo').addEventListener('change', e => { carregar(e.target.files); e.target.value=''; });
   el('solta').addEventListener('click', () => el('arquivo').click());
@@ -276,56 +318,43 @@ async function lerZip(file){
     a.href = URL.createObjectURL(blob); a.download = nome; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  el('baixarUma').addEventListener('click', () => {
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const paraBlob = it => new Promise(r => renderizar(it).toBlob(r, 'image/png'));
+  const nomeDe = (it, i) => 'digitalx-'+fmt+'-'+String(i+1).padStart(2,'0')+'-'+limpo(it.nome)+'.png';
+
+  el('baixarUma').addEventListener('click', async () => {
     const it = itens[atual]; if(!it) return;
-    renderizar(it).toBlob(b => {
-      if(!b){ recado('Não consegui gerar o PNG.'); return; }
-      entregar('digitalx-'+fmt+'-'+limpo(it.nome)+'.png', b);
-      recado('Baixado.');
-    }, 'image/png');
+    const b = await paraBlob(it);
+    if(!b){ recado('Não consegui gerar o PNG.'); return; }
+    entregar(nomeDe(it, atual), b); recado('Baixada.');
   });
 
-  /* zip sem compressao, pra sair tudo num arquivo so */
-  const TABELA = (() => { const t = new Uint32Array(256);
-    for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; }
-    return t; })();
-  const crc32 = u8 => { let c = 0xFFFFFFFF; for(let i=0;i<u8.length;i++) c = TABELA[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
-  function zip(arquivos){
-    const cod = new TextEncoder(), partes = [], central = []; let desl = 0;
-    arquivos.forEach(f => {
-      const nome = cod.encode(f.nome), dados = f.dados, c = crc32(dados);
-      const lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true);
-      lh.setUint32(14,c,true); lh.setUint32(18,dados.length,true); lh.setUint32(22,dados.length,true);
-      lh.setUint16(26,nome.length,true);
-      partes.push(new Uint8Array(lh.buffer), nome, dados);
-      const cd = new DataView(new ArrayBuffer(46));
-      cd.setUint32(0,0x02014b50,true); cd.setUint16(4,20,true); cd.setUint16(6,20,true);
-      cd.setUint32(16,c,true); cd.setUint32(20,dados.length,true); cd.setUint32(24,dados.length,true);
-      cd.setUint16(28,nome.length,true); cd.setUint32(42,desl,true);
-      central.push(new Uint8Array(cd.buffer), nome);
-      desl += 30 + nome.length + dados.length;
-    });
-    const tamCentral = central.reduce((s,p) => s+p.length, 0);
-    const fim = new DataView(new ArrayBuffer(22));
-    fim.setUint32(0,0x06054b50,true); fim.setUint16(8,arquivos.length,true); fim.setUint16(10,arquivos.length,true);
-    fim.setUint32(12,tamCentral,true); fim.setUint32(16,desl,true);
-    return new Blob([...partes, ...central, new Uint8Array(fim.buffer)], {type:'application/zip'});
-  }
-  el('baixarTodas').addEventListener('click', async () => {
-    if(!itens.length) return;
-    el('baixarTodas').disabled = true;
+  el('baixarPng').addEventListener('click', async () => {
+    const quais = itens.map((it,i) => ({it,i})).filter(x => x.it.sel);
+    if(!quais.length) return;
+    el('baixarPng').disabled = true;
+    for(let k = 0; k < quais.length; k++){
+      el('status').textContent = 'Baixando '+(k+1)+' de '+quais.length+'…';
+      const b = await paraBlob(quais[k].it);
+      if(b) entregar(nomeDe(quais[k].it, quais[k].i), b);
+      await espera(350);   // o navegador recusa downloads disparados rapido demais
+    }
+    recado(quais.length+' artes baixadas.');
+  });
+
+  el('baixarZip').addEventListener('click', async () => {
+    const quais = itens.map((it,i) => ({it,i})).filter(x => x.it.sel);
+    if(!quais.length) return;
+    el('baixarZip').disabled = true;
     const arquivos = [];
-    for(let i=0;i<itens.length;i++){
-      el('status').textContent = 'Gerando '+(i+1)+' de '+itens.length+'…';
-      const off = renderizar(itens[i]);
-      const b = await new Promise(r => off.toBlob(r, 'image/png'));
-      if(b) arquivos.push({ nome: String(i+1).padStart(2,'0')+'-'+limpo(itens[i].nome)+'.png',
+    for(let k = 0; k < quais.length; k++){
+      el('status').textContent = 'Gerando '+(k+1)+' de '+quais.length+'…';
+      const b = await paraBlob(quais[k].it);
+      if(b) arquivos.push({ nome: nomeDe(quais[k].it, quais[k].i).replace(/^digitalx-\w+-/,''),
                             dados: new Uint8Array(await b.arrayBuffer()) });
     }
     entregar('digitalx-'+fmt+'-'+arquivos.length+'-artes.zip', zip(arquivos));
     recado(arquivos.length+' artes num zip.');
-    el('baixarTodas').disabled = false;
   });
 
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(tudo);
